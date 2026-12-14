@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-title" content="Công cụ ảnh">
+<title>Công cụ ảnh</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#22252b; --muted:#6b6f78; --accent:#2f6fde; --line:#e2ded6; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:760px; margin:0 auto; padding:20px 16px 40px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  .lead { color:var(--muted); margin:0 0 18px; }
+  .tools { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); }
+  a.tool { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; color:inherit; text-decoration:none; }
+  a.tool:hover, a.tool:focus-visible { border-color:var(--accent); }
+  a.tool b { display:block; font-size:18px; margin-bottom:2px; color:var(--accent); }
+  a.tool span { color:var(--muted); font-size:14px; }
+  section { margin-top:24px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  section h2 { font-size:17px; margin:0 0 6px; }
+  section ul { margin:6px 0 0; padding-left:20px; }
+  section li { margin:3px 0; }
+  .muted { color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Công cụ ảnh</h1>
+  <p class="lead">Ảnh được xử lý ngay trên máy hoặc điện thoại của bạn, không gửi lên đâu. Không cần cài đặt.</p>
+  <div class="tools">
+    <a class="tool" href="tao_anh_the.html"><b>🪪 Ảnh thẻ</b><span>Tách nền, đổi phông, đổi áo, làm đẹp, in nhiều ảnh trên một trang.</span></a>
+    <a class="tool" href="chinh_anh_ngoai_troi.html"><b>🏞 Chỉnh ảnh ngoài trời</b><span>Sáng, màu, bầu trời, xoá phông, ghép hình, ghép lại mặt thật.</span></a>
+    <a class="tool" href="tach_chu_ky_con_dau.html"><b>✍️ Tách chữ ký, con dấu</b><span>Bỏ nền giấy, nắn thẳng, xuất đúng kích thước pixel.</span></a>
+    <a class="tool" href="phuc_hoi_anh_cu.html"><b>🖼 Phục hồi ảnh cũ</b><span>Sửa màu phai, vá vết xước, làm rõ khuôn mặt, trang phục xưa.</span></a>
+  </div>
+  <section>
+    <h2>📱 Dùng trên iPhone</h2>
+    <ul>
+      <li>Mở trang này bằng Safari, bấm nút Chia sẻ <b>⬆</b> → <b>Thêm vào MH chính</b> để có biểu tượng như một ứng dụng.</li>
+      <li>Khi lưu ảnh sẽ hiện bảng: bấm <b>📲 Lưu vào Ảnh</b> → <b>Lưu hình ảnh</b> để ảnh vào thư viện ảnh.</li>
+      <li>Ảnh lớn hơn 16 megapixel (máy Pro chụp 24/48 MP) được tự thu nhỏ cho vừa sức trình duyệt điện thoại.</li>
+      <li>Các mô hình AI tải một lần rồi được lưu lại, lần sau mở nhanh. Riêng <b>phục hồi khuôn mặt (340 MB)</b> rất nặng, nên làm trên máy tính.</li>
+    </ul>
+    <p class="muted">Lần đầu dùng mỗi chức năng AI cần mạng để tải mô hình; sau đó ảnh vẫn chỉ xử lý trên máy.</p>
+  </section>
+</main>
+</body>
+</html>

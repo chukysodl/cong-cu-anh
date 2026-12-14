@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tách chữ ký và con dấu</title>
+<style>
+  :root { --bg:#f6f4ef; --card:#fff; --ink:#22252b; --muted:#6b6f78; --accent:#2f6fde; --line:#e2ded6; --ok:#1f8a4c; --warn:#b26a00; --err:#c0392b; --stage:#26282d; }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; font:15px/1.5 system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:14px 24px 2px; display:flex; flex-wrap:wrap; align-items:baseline; column-gap:16px; }
+  h1 { margin:0; font-size:22px; }
+  header a { color:var(--accent); font-size:14px; }
+  header p { margin:2px 0 0; color:var(--muted); flex-basis:100%; max-width:980px; }
+  main { display:grid; grid-template-columns:340px 1fr; gap:18px; padding:12px 24px 28px; align-items:start; }
+  @media (max-width:900px) { main { grid-template-columns:1fr; padding:10px 12px 24px; } .viewcard { order:-1; } }
+  @media (min-width:901px) { .panel { position:sticky; top:12px; max-height:calc(100vh - 24px); overflow:auto; } .viewcard { position:sticky; top:12px; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; min-width:0; }
+  .panel h2, details.sec > summary { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); margin:0; font-weight:600; }
+  .panel h2 { margin:0 0 8px; }
+  details.sec { border-top:1px solid var(--line); padding:10px 0 8px; margin-top:10px; }
+  details.sec > summary { cursor:pointer; list-style:none; display:flex; justify-content:space-between; }
+  details.sec > summary::-webkit-details-marker { display:none; }
+  details.sec > summary::after { content:"▾"; font-size:12px; }
+  details.sec:not([open]) > summary::after { content:"▸"; }
+  label.f { display:block; margin:8px 0 2px; font-weight:600; font-size:14px; }
+  select { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:#fff; font:inherit; font-size:14px; }
+  .two { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { font:inherit; padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover:not(:disabled) { border-color:#c9c4b9; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); font-weight:600; }
+  button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+  button:disabled { opacity:.5; cursor:default; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+  .btns.small button { padding:4px 10px; font-size:13px; }
+  .hint { color:var(--muted); font-size:13px; margin:6px 0 0; }
+  .hint.ok { color:var(--ok); } .hint.err { color:var(--err); } .hint.warn { color:var(--warn); }
+  #drop { border:2px dashed var(--line); border-radius:10px; padding:14px 12px; text-align:center; color:var(--muted); cursor:pointer; }
+  #drop.over { border-color:var(--accent); color:var(--accent); background:#f2f6fd; }
+  #drop small { display:block; margin-top:4px; }
+  .sl { margin:7px 0 0; }
+  .sl .lab { display:flex; justify-content:space-between; gap:8px; font-size:14px; cursor:default; user-select:none; }
+  .sl .val { font-variant-numeric:tabular-nums; color:var(--muted); font-size:13px; min-width:40px; text-align:right; }
+  .sl.changed .val { color:var(--accent); font-weight:600; }
+  input[type=range] { -webkit-appearance:none; appearance:none; width:100%; height:20px; margin:0; background:transparent; }
+  input[type=range]:focus { outline:none; }
+  input[type=range]::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:#dcd7cd; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:16px; height:16px; margin-top:-6px; border-radius:50%; background:#fff; border:2px solid var(--accent); box-shadow:0 1px 2px rgba(0,0,0,.2); }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow:0 0 0 3px rgba(47,111,222,.3); }
+  input[type=range]::-moz-range-track { height:4px; border-radius:2px; background:#dcd7cd; }
+  input[type=range]::-moz-range-thumb { width:12px; height:12px; border-radius:50%; background:#fff; border:2px solid var(--accent); }
+  .chips { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .chips button { padding:4px 10px; font-size:13px; }
+  .sw { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .sw button, .sw label { display:flex; align-items:center; gap:6px; padding:3px 10px 3px 4px; font-size:13px; border-radius:16px; border:1px solid var(--line); background:#fff; cursor:pointer; margin:0; font-weight:400; }
+  .sw i { width:20px; height:20px; border-radius:50%; display:block; box-shadow:inset 0 0 0 1px rgba(0,0,0,.15); flex:none; }
+  .sw .on { border-color:var(--ink); box-shadow:0 0 0 1px var(--ink); font-weight:600; background:#fff; color:var(--ink); }
+  .sw input[type=color] { width:22px; height:22px; padding:0; border:none; background:none; cursor:pointer; }
+  .vtools { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px; }
+  .vtools button { padding:6px 10px; font-size:14px; }
+  .vtools .sp { margin-left:auto; color:var(--muted); font-size:13px; }
+  .stage { position:relative; height:calc(100vh - 160px); min-height:360px; background:var(--stage); border-radius:10px; overflow:hidden; }
+  @media (max-width:900px) { .stage { height:52vh; min-height:240px; } }
+  @media (max-width:900px) and (min-height:640px) { .viewcard { position:sticky; top:0; z-index:5; box-shadow:0 4px 10px rgba(0,0,0,.08); } .vtools { margin-bottom:6px; gap:6px; } .vtools button { padding:4px 8px; font-size:13px; } }
+  .stage.grab { touch-action:none; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+  .stage.brush canvas { cursor:none; }
+  .stage.roi canvas { cursor:crosshair; }
+  .stage.pan canvas { cursor:grab; }
+  .zbar { position:absolute; right:8px; bottom:8px; display:flex; gap:4px; align-items:center; z-index:2; background:rgba(20,22,26,.72); padding:4px; border-radius:10px; }
+  .zbar button { padding:4px 10px; font-size:15px; min-width:36px; background:#fff; border-color:#fff; color:#222; }
+  .zbar span { color:#fff; font-size:12px; min-width:44px; text-align:center; font-variant-numeric:tabular-nums; }
+  .placeholder { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; color:#b9bcc4; }
+  #info { min-height:20px; }
+  .chk { display:flex; gap:8px; align-items:center; font-size:14px; margin-top:8px; cursor:pointer; }
+  .angRow { display:flex; gap:6px; align-items:center; margin-top:2px; }
+  .angRow input[type=range] { flex:1; }
+  .angRow button { padding:2px 8px; font-size:13px; min-width:44px; }
+  .pxRow { display:flex; gap:6px; align-items:center; margin-top:4px; }
+  .pxRow input[type=number] { width:100%; min-width:0; padding:6px 8px; border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px; }
+  .pxRow span { color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tách chữ ký và con dấu</h1>
+  <a href="tao_anh_the.html">Công cụ ảnh thẻ</a>
+  <a href="chinh_anh_ngoai_troi.html">Chỉnh ảnh ngoài trời</a>
+  <a href="phuc_hoi_anh_cu.html">Phục hồi ảnh cũ</a>
+  <p>Đưa vào ảnh chụp hoặc ảnh quét có chữ ký, con dấu → công cụ bỏ nền giấy, làm phẳng bóng tối, tách riêng dấu đỏ và chữ ký, tô lại màu mực chuẩn rồi cắt sát mép hình, xuất PNG nền trong suốt. Ảnh được xử lý ngay trên máy bạn, không gửi đi đâu và không cần mạng.</p>
+</header>
+<main>
+  <section class="card panel">
+    <h2>1. Ảnh chữ ký, con dấu</h2>
+    <div id="drop" tabindex="0" role="button">Kéo thả ảnh vào đây hoặc <b>bấm để chọn ảnh</b><small>Ảnh chụp bằng điện thoại hoặc ảnh quét. Có thể dán ảnh bằng Ctrl+V.</small></div>
+    <input type="file" id="file" accept="image/*" hidden>
+    <div class="btns small">
+      <button id="rotL" title="Xoay trái 90°">⟲ Xoay trái</button>
+      <button id="rotR" title="Xoay phải 90°">⟳ Xoay phải</button>
+      <button id="roiBtn" title="Khoanh vùng có chữ ký hoặc con dấu, kéo 4 góc để nắn thẳng ảnh chụp nghiêng">✂ Chọn vùng, nắn</button>
+      <button id="roiClr" hidden>Bỏ chọn vùng</button>
+    </div>
+    <div class="sl" id="angBox">
+      <div class="lab" title="Nhấp đúp để đặt lại"><span>Xoay nhẹ (dấu, chữ ký bị nghiêng)</span><span class="val" id="angVal">0°</span></div>
+      <div class="angRow">
+        <button id="angM" title="Xoay trái 0,1° (giữ để xoay liên tục)">−0,1°</button>
+        <input type="range" id="ang" min="-45" max="45" step="0.1" value="0" aria-label="Xoay nhẹ">
+        <button id="angP" title="Xoay phải 0,1° (giữ để xoay liên tục)">+0,1°</button>
+      </div>
+    </div>
+    <p class="hint" id="stat">Chụp thẳng, đủ sáng, giấy càng trắng càng tốt. Ảnh có chữ in xung quanh hoặc chụp nghiêng thì bấm “Chọn vùng, nắn” rồi kéo 4 góc theo mép giấy. Dấu bị lệch thì dùng “Xoay nhẹ” (xoay trước rồi mới tẩy).</p>
+
+    <details class="sec" open><summary>2. Lấy phần nào</summary>
+      <div class="chips" id="modeChips">
+        <button data-mode="both" class="on">Cả chữ ký và dấu</button>
+        <button data-mode="sig">Chỉ chữ ký</button>
+        <button data-mode="stamp">Chỉ con dấu</button>
+      </div>
+      <label class="chk" id="keepXWrap" hidden><input type="checkbox" id="keepX"> Giữ cả nét mực đen khác (chữ in…)</label>
+    </details>
+    <details class="sec" open id="secR"><summary>3. Màu con dấu</summary>
+      <div class="sw" id="swR"></div>
+    </details>
+    <details class="sec" open id="secS"><summary>4. Màu chữ ký</summary>
+      <div class="sw" id="swS"></div>
+    </details>
+    <details class="sec" open><summary>5. Làm đẹp nét</summary>
+      <div id="g_shape"></div>
+      <div class="btns small"><button id="resetShape">Đặt lại</button></div>
+    </details>
+    <details class="sec" open><summary>6. Tẩy vết thừa</summary>
+      <p class="hint">Bật tẩy rồi tô lên chỗ thừa trên ảnh kết quả (chữ in, vết bẩn, đường kẻ).</p>
+      <div class="btns small">
+        <button id="eraseBtn">🧽 Tẩy</button>
+        <button id="eraseUndo" title="Ctrl+Z">↶ Hoàn tác tẩy</button>
+        <button id="eraseClr">Bỏ hết vết tẩy</button>
+      </div>
+      <div id="g_brush"></div>
+    </details>
+    <details class="sec" open><summary>7. Lưu ảnh</summary>
+      <div id="g_save"></div>
+      <div class="two">
+        <div><label class="f" for="scaleSel">Cỡ ảnh</label>
+          <select id="scaleSel"><option value="1">Như ảnh gốc</option><option value="2">Gấp 2 (nét mượt hơn)</option><option value="3">Gấp 3</option><option value="px">Đặt kích thước (px)</option></select></div>
+        <div><label class="f" for="fmtSel">Định dạng</label>
+          <select id="fmtSel"><option value="png">PNG nền trong suốt</option><option value="jpg">JPG nền trắng</option></select></div>
+      </div>
+      <div id="pxBox" hidden>
+        <label class="f">Kích thước ảnh xuất (pixel)</label>
+        <div class="pxRow"><input type="number" id="pxW" min="16" max="8000" step="1" aria-label="Rộng (px)"><span>×</span><input type="number" id="pxH" min="16" max="8000" step="1" aria-label="Cao (px)"><span>px</span></div>
+        <div class="chips" id="pxPre">
+          <button data-s="200x200">200×200</button><button data-s="300x300">300×300</button><button data-s="400x400">400×400</button><button data-s="500x500">500×500</button>
+          <button data-s="300x150">300×150</button><button data-s="400x200">400×200</button><button data-s="600x300">600×300</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="pxLock"> Giữ tỉ lệ hình (chỉ đặt chiều rộng, chiều cao tự tính)</label>
+        <label class="f" for="pxFit">Khi khung khác tỉ lệ hình</label>
+        <select id="pxFit"><option value="contain">Giữ nguyên hình, thêm nền cho đủ khung</option><option value="stretch">Kéo giãn hình cho đầy khung</option></select>
+        <p class="hint">Phần mềm ký số, hoá đơn… thường đòi ảnh đúng cỡ. Ảnh xuất luôn đúng số pixel đã đặt; cỡ được nhớ cho lần sau.</p>
+      </div>
+      <div class="btns">
+        <button class="primary" id="dlBtn">⬇ Tải ảnh</button>
+        <button id="copyBtn" title="Chép vào bộ nhớ tạm để dán vào Word, Zalo…">📋 Chép ảnh</button>
+      </div>
+      <div class="btns small" id="dlSep">
+        <button id="dlSig">Tải riêng chữ ký</button>
+        <button id="dlStamp">Tải riêng con dấu</button>
+      </div>
+      <p class="hint" id="saveHint"></p>
+    </details>
+  </section>
+
+  <section class="card viewcard">
+    <div class="vtools">
+      <button id="vOut" class="on">Kết quả</button>
+      <button id="vSrc">Ảnh gốc</button>
+      <span class="sp">Nền xem thử:</span>
+      <div class="chips" id="bgChips" style="margin:0">
+        <button data-bg="checker" class="on">Ô caro</button>
+        <button data-bg="white">Trắng</button>
+        <button data-bg="paper">Giấy có chữ</button>
+        <button data-bg="dark">Tối</button>
+      </div>
+    </div>
+    <div class="stage" id="stage">
+      <canvas id="cv"></canvas>
+      <div class="zbar" id="zbar" hidden>
+        <button id="zOut" title="Thu nhỏ (phím −)" aria-label="Thu nhỏ">－</button>
+        <span id="zPct">100%</span>
+        <button id="zIn" title="Phóng to (phím +). Hoặc lăn chuột, chụm/xoè 2 ngón" aria-label="Phóng to">＋</button>
+        <button id="zFit" title="Xem cả ảnh (phím 0)">Vừa khung</button>
+      </div>
+      <div class="placeholder" id="ph">Chọn hoặc kéo thả ảnh chữ ký, con dấu để bắt đầu</div>
+    </div>
+    <p class="hint" id="info"></p>
+  </section>
+</main>
+<script>
+// ===================== Dùng trên iPhone, điện thoại =====================
+// Safari trên iPhone giới hạn khung vẽ khoảng 16,7 megapixel và bộ nhớ mỗi trang; ảnh lưu bằng nút tải về vào app Tệp chứ không vào app Ảnh.
+var MOBI = (() => {
+  const ua = navigator.userAgent;
+  const ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const phone = ios || /Android|Mobile/i.test(ua);
+  const MAXPX = ios ? 16e6 : phone ? 30e6 : Infinity;
+  const HEAVY = [[/gfpgan/i, 340, 'phục hồi khuôn mặt'], [/rasgunos/i, 151, 'dò vết xước']];
+  const asked = new Set();
+  const mp = n => (n / 1e6).toFixed(n < 1e7 ? 1 : 0).replace('.', ',');
+
+  const css = document.createElement('style');
+  css.textContent = `
+  .mobiToast { position:fixed; left:50%; bottom:16px; transform:translateX(-50%); max-width:min(92vw,520px); background:#22252b; color:#fff; padding:10px 14px; border-radius:10px; font:14px/1.45 system-ui,sans-serif; box-shadow:0 6px 20px rgba(0,0,0,.25); z-index:9999; }
+  .mobiSheet { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:9998; display:flex; align-items:flex-end; justify-content:center; }
+  .mobiSheet .box { background:#fff; color:#22252b; width:min(100%,520px); border-radius:14px 14px 0 0; padding:14px 16px calc(16px + env(safe-area-inset-bottom)); font:15px/1.45 system-ui,sans-serif; max-height:92vh; overflow:auto; }
+  .mobiSheet img { display:block; max-width:100%; max-height:42vh; margin:0 auto 8px; border-radius:8px; background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/16px 16px; -webkit-touch-callout:default; }
+  .mobiSheet b { display:block; word-break:break-all; }
+  .mobiSheet .hint { color:#6b6f78; font-size:13px; margin:6px 0 10px; }
+  .mobiSheet button { display:block; width:100%; margin:8px 0 0; padding:12px; font:inherit; font-weight:600; border-radius:10px; border:1px solid #d5d1c8; background:#f6f4ef; color:#22252b; }
+  .mobiSheet button.main { background:#2f6fde; border-color:#2f6fde; color:#fff; }
+  @media (pointer:coarse) { input[type=number], input[type=text], select, textarea { font-size:16px !important; } }`;
+  document.head.appendChild(css);
+
+  let toastT = 0, toastEl = null;
+  function toast(msg, ms = 6000) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'mobiToast'; toastEl.setAttribute('role', 'status'); toastEl.onclick = () => { toastEl.hidden = true; }; document.body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.hidden = true; }, ms);
+  }
+  // Ảnh quá lớn cho Safari trên iPhone: thu nhỏ còn ~16 MP (vẫn đủ in ảnh 20×30 cm)
+  async function fit(bmp) {
+    const W = bmp.width, H = bmp.height;
+    if (W * H <= MAXPX) return bmp;
+    const s = Math.sqrt(MAXPX / (W * H)), w = Math.max(1, Math.floor(W * s)), h = Math.max(1, Math.floor(H * s));
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, h);
+    const out = await createImageBitmap(c);
+    try { bmp.close(); } catch (e) { }
+    c.width = c.height = 1;
+    toast(`Ảnh ${mp(W * H)} MP (${W} × ${H}) lớn hơn mức trình duyệt điện thoại xử lý được, đã thu còn ${w} × ${h} px (${mp(w * h)} MP).`, 8000);
+    return out;
+  }
+  // Mô hình rất nặng: trên điện thoại hỏi trước (Safari có thể tự tải lại trang vì hết bộ nhớ)
+  async function heavy(url) {
+    if (!phone) return;
+    const h = HEAVY.find(([re]) => re.test(url)); if (!h || asked.has(h[1])) return;
+    const ok = confirm(`Bước “${h[2]}” cần mô hình AI nặng ${h[1]} MB. Trên điện thoại, trình duyệt có thể hết bộ nhớ và tự tải lại trang giữa chừng (mất phần đang làm). Nên làm bước này trên máy tính.\n\nVẫn thử trên điện thoại?`);
+    if (!ok) throw Object.assign(new Error('Đã dừng theo lựa chọn của bạn: mô hình quá nặng cho điện thoại, nên làm bước này trên máy tính.'), { name: 'MobiStop' });
+    asked.add(h[1]);
+  }
+  function download(blob, name) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  }
+  // Lưu ảnh: máy tính tải về như cũ; điện thoại mở bảng để “Lưu vào Ảnh” qua bảng chia sẻ (cần một lần chạm mới của người dùng)
+  function save(blob, name) {
+    let file = null;
+    try { file = new File([blob], name, { type: blob.type }); } catch (e) { }
+    const canShare = phone && file && navigator.canShare && navigator.share && (() => { try { return navigator.canShare({ files: [file] }); } catch (e) { return false; } })();
+    if (!canShare) { download(blob, name); return 'download'; }
+    const url = URL.createObjectURL(blob), sh = document.createElement('div');
+    sh.className = 'mobiSheet';
+    sh.innerHTML = `<div class="box" role="dialog" aria-label="Lưu ảnh"><img alt="Ảnh đã làm xong"><b></b>
+      <p class="hint">Bấm “Lưu vào Ảnh”, rồi chọn <i>Lưu hình ảnh</i> để ảnh vào thư viện ảnh. Cũng có thể gửi thẳng qua Zalo, Messenger… Hoặc giữ ngón tay trên ảnh ở trên → Lưu vào Ảnh.</p>
+      <button class="main" data-k="share">📲 Lưu vào Ảnh / Chia sẻ…</button>
+      <button data-k="dl">⬇ Tải về app Tệp</button>
+      <button data-k="x">Đóng</button></div>`;
+    sh.querySelector('img').src = url;
+    sh.querySelector('b').textContent = `${name} · ${(blob.size / 1048576).toFixed(1).replace('.', ',')} MB`;
+    const close = () => { sh.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+    sh.addEventListener('click', async e => {
+      if (e.target === sh) { close(); return; }
+      const k = e.target.closest('button')?.dataset.k; if (!k) return;
+      if (k === 'x') close();
+      else if (k === 'dl') { download(blob, name); close(); }
+      else {
+        try { await navigator.share({ files: [file] }); close(); }
+        catch (err) { if (err.name !== 'AbortError') { console.warn('Chia sẻ lỗi', err); download(blob, name); close(); } }
+      }
+    });
+    document.body.appendChild(sh);
+    sh.querySelector('button.main').focus();
+    return 'sheet';
+  }
+  return { ios, phone, MAXPX, fit, heavy, save, toast, download };
+})();
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const MAXW = 2200;                 // cạnh dài tối đa của ảnh làm việc
+const RED_PRESETS = [['Đỏ chuẩn', '#DA251D'], ['Đỏ tươi', '#F2232B'], ['Đỏ đậm', '#AE1219'], ['Màu gốc', 'orig']];
+const SIG_PRESETS = [['Xanh mực', '#1C35A8'], ['Xanh tím than', '#15226E'], ['Đen', '#151515'], ['Màu gốc', 'orig']];
+const DEF = { clean: 25, bold: 40, smooth: 30, speck: 30, brush: 28, pad: 4 };
+const LAYERS = ['X', 'R', 'S'];   // thứ tự vẽ dưới → trên: mực đen khác (chữ in), con dấu, chữ ký
+const SLIDERS = {
+  shape: [['clean', 'Lọc sạch nền giấy', 0, 100], ['bold', 'Độ đậm nét', 0, 100], ['smooth', 'Làm mượt mép', 0, 100], ['speck', 'Xoá đốm bẩn nhỏ', 0, 100]],
+  brush: [['brush', 'Cỡ cục tẩy', 6, 120]],
+  save: [['pad', 'Lề quanh hình (px)', 0, 80]],
+};
+const S = { base: null, src: null, disp: null, dispK: 1, name: 'anh', rot: 0, roi: null, quad: null, zv: null, ang: 0, gridUntil: 0, srcData: null, view: 'out', bg: 'checker', mode: 'both',
+  colR: RED_PRESETS[0][1], colS: SIG_PRESETS[0][1], p: { ...DEF }, scale: 1, pxW: 400, pxH: 400, pxLock: false, pxFit: 'contain', fmt: 'png', erase: false, roiMode: false, dragging: false, freeze: false, keepX: false, autoCol: true };
+let W = null;   // ảnh làm việc + lớp mực thô
+let F = null;   // lớp mực đã làm đẹp
+let T = null;   // phép đặt ảnh lên khung xem
+let OC = null;  // ảnh kết quả xem trước (cỡ khung bao)
+const sliders = {};
+
+// ===================== tiện ích =====================
+function cropCanvas(src, x, y, w, h, ow, oh) {
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(ow || w)); c.height = Math.max(1, Math.round(oh || h));
+  const cx = c.getContext('2d', { willReadFrequently: true }); cx.imageSmoothingQuality = 'high';
+  cx.drawImage(src, x, y, w, h, 0, 0, c.width, c.height); return c;
+}
+const hex2rgb = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const rgb2hex = c => '#' + c.map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('');
+// lọc cực đại / cực tiểu / trung bình trên ảnh nhỏ (ước lượng nền giấy)
+function rankF(a, w, h, r, isMax) {
+  const t = new Float32Array(w * h), o = new Float32Array(w * h), f = isMax ? Math.max : Math.min;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = a[y * w + x]; for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) v = f(v, a[y * w + k]); t[y * w + x] = v;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let v = t[y * w + x]; for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) v = f(v, t[k * w + x]); o[y * w + x] = v;
+  }
+  return o;
+}
+function boxF(a, w, h, r) {
+  const t = new Float32Array(w * h), o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0, c = 0; for (let k = Math.max(0, x - r); k <= Math.min(w - 1, x + r); k++) { s += a[y * w + k]; c++; } t[y * w + x] = s / c;
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let s = 0, c = 0; for (let k = Math.max(0, y - r); k <= Math.min(h - 1, y + r); k++) { s += t[k * w + x]; c++; } o[y * w + x] = s / c;
+  }
+  return o;
+}
+function gauss(a, w, h, sig) {
+  const r = Math.max(1, Math.ceil(sig * 2.5)), k = new Float32Array(2 * r + 1); let s = 0;
+  for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-i * i / (2 * sig * sig)); s += k[i + r]; }
+  for (let i = 0; i < k.length; i++) k[i] /= s;
+  const t = new Float32Array(w * h), o = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    const row = y * w;
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      if (x >= r && x < w - r) for (let j = -r; j <= r; j++) v += a[row + x + j] * k[j + r];
+      else for (let j = -r; j <= r; j++) v += a[row + Math.min(w - 1, Math.max(0, x + j))] * k[j + r];
+      t[row + x] = v;
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    const inside = y >= r && y < h - r;
+    for (let x = 0; x < w; x++) {
+      let v = 0;
+      if (inside) for (let j = -r; j <= r; j++) v += t[(y + j) * w + x] * k[j + r];
+      else for (let j = -r; j <= r; j++) v += t[Math.min(h - 1, Math.max(0, y + j)) * w + x] * k[j + r];
+      o[y * w + x] = v;
+    }
+  }
+  return o;
+}
+
+// ===================== nạp ảnh =====================
+async function loadFile(file) {
+  if (!file || !/^image\//.test(file.type)) { setStat('Tệp này không phải ảnh.', 'err'); return; }
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch (e) { setStat('Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.', 'err'); return; }
+  bmp = await MOBI.fit(bmp);
+  if (S.base && S.base.close) S.base.close();
+  S.base = bmp; S.name = ((file.name || 'anh').replace(/\.[^.]+$/, '') || 'anh').replace(/[\\/:*?"<>|]+/g, '_');
+  S.rot = 0; S.roi = null; S.quad = null; S.ang = 0; S.erase = false; S.roiMode = false; S.view = 'out'; S.autoCol = true; S.keepX = false; $('keepX').checked = false;
+  buildSrc(); update(0);
+}
+function buildSrc() {
+  const b = S.base, r = ((S.rot % 4) + 4) % 4, sw = r % 2 ? b.height : b.width, sh = r % 2 ? b.width : b.height;
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+  const x = c.getContext('2d'); x.translate(sw / 2, sh / 2); x.rotate(r * Math.PI / 2); x.drawImage(b, -b.width / 2, -b.height / 2);
+  S.src = c;
+  const k = Math.min(1, 2000 / Math.max(sw, sh));
+  S.disp = k < 1 ? cropCanvas(c, 0, 0, sw, sh, sw * k, sh * k) : c; S.dispK = S.disp.width / sw; S.srcData = null; S.qG = null; S.zv = null;
+}
+
+// ===================== khung nắn 4 góc: nút góc, nút giữa cạnh, hít vào mép giấy =====================
+const QE = {
+  mid(q, i) { const a = q[i], b = q[(i + 1) % 4]; return [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; },
+  normal(q, i) { const a = q[i], b = q[(i + 1) % 4], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; },
+  // nút gần điểm p nhất (toạ độ màn hình); góc được ưu tiên
+  hit(q, toScr, p, rC, rM) {
+    let best = null, bd = rC;
+    q.forEach((c, i) => { const s = toScr(c), d = Math.hypot(s[0] - p[0], s[1] - p[1]); if (d < bd) { bd = d; best = { kind: 'corner', i }; } });
+    if (best) return best;
+    bd = rM;
+    for (let i = 0; i < 4; i++) { const s = toScr(QE.mid(q, i)), d = Math.hypot(s[0] - p[0], s[1] - p[1]); if (d < bd) { bd = d; best = { kind: 'edge', i }; } }
+    return best;
+  },
+  cross(p1, p2, p3, p4) {
+    const d = (p1[0] - p2[0]) * (p3[1] - p4[1]) - (p1[1] - p2[1]) * (p3[0] - p4[0]); if (Math.abs(d) < 1e-9) return null;
+    const a = p1[0] * p2[1] - p1[1] * p2[0], b = p3[0] * p4[1] - p3[1] * p4[0];
+    return [(a * (p3[0] - p4[0]) - (p1[0] - p2[0]) * b) / d, (a * (p3[1] - p4[1]) - (p1[1] - p2[1]) * b) / d];
+  },
+  // dời cả cạnh i theo pháp tuyến một đoạn t; hai đầu cạnh trượt theo hai cạnh kề (giữ hướng cạnh kề)
+  moveEdge(q0, i, t, W, H) {
+    const q = q0.map(p => p.slice()), j = (i + 1) % 4, n = QE.normal(q0, i), A = q0[i], B = q0[j];
+    const A2 = [A[0] + n[0] * t, A[1] + n[1] * t], B2 = [B[0] + n[0] * t, B[1] + n[1] * t];
+    let a = QE.cross(A2, B2, q0[(i + 3) % 4], A), b = QE.cross(A2, B2, B, q0[(i + 2) % 4]);
+    const far = (p, o) => !p || Math.hypot(p[0] - o[0], p[1] - o[1]) > 3 * Math.abs(t) + 40;
+    if (far(a, A2)) a = A2; if (far(b, B2)) b = B2;
+    const cl = p => [Math.min(W, Math.max(0, p[0])), Math.min(H, Math.max(0, p[1]))];
+    q[i] = cl(a); q[j] = cl(b); return q;
+  },
+  // ảnh xám thu nhỏ để dò mép
+  gray(src) {
+    const k = Math.min(1, 1000 / Math.max(src.width, src.height)), w = Math.max(2, Math.round(src.width * k)), h = Math.max(2, Math.round(src.height * k));
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.drawImage(src, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data, g = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114;
+    return { g, w, h, k };
+  },
+  // độ rõ của mép thẳng dọc cạnh i khi dời t: chênh sáng hai bên cạnh, cùng một chiều trên suốt cạnh
+  edgeScore(q, i, t, G) {
+    const n = QE.normal(q, i), A = q[i], B = q[(i + 1) % 4], k = G.k, o = 2;
+    let s = 0, c = 0;
+    for (let m = 0; m < 48; m++) {
+      const u = 0.12 + 0.76 * m / 47, x = (A[0] + (B[0] - A[0]) * u + n[0] * t) * k, y = (A[1] + (B[1] - A[1]) * u + n[1] * t) * k;
+      const x1 = Math.round(x + n[0] * o), y1 = Math.round(y + n[1] * o), x2 = Math.round(x - n[0] * o), y2 = Math.round(y - n[1] * o);
+      if (x1 < 0 || y1 < 0 || x2 < 0 || y2 < 0 || x1 >= G.w || x2 >= G.w || y1 >= G.h || y2 >= G.h) continue;
+      s += G.g[y1 * G.w + x1] - G.g[y2 * G.w + x2]; c++;
+    }
+    return c > 12 ? Math.abs(s / c) : 0;
+  },
+  // hít cạnh i vào mép giấy gần nhất (trong khoảng 2% cạnh ảnh); trả về khung mới hoặc null nếu không có mép rõ
+  snapEdge(q, i, G, W, H) {
+    const R = 0.02 * Math.max(W, H), st = Math.max(0.5, 0.7 / G.k), s0 = QE.edgeScore(q, i, 0, G);
+    let bt = 0, bs = s0;
+    for (let t = -R; t <= R; t += st) { const s = QE.edgeScore(q, i, t, G); if (s > bs) { bs = s; bt = t; } }
+    if (bt === 0 || bs < 10 || bs < s0 * 1.15) return null;
+    return QE.moveEdge(q, i, bt, W, H);
+  },
+  draw(x, P, act, dpr) {
+    for (let i = 0; i < 4; i++) {
+      const a = P[i], b = P[(i + 1) % 4], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+      const on = act && act.kind === 'edge' && act.i === i, L = 30 * dpr, T = 11 * dpr;
+      x.save(); x.translate(m[0], m[1]); x.rotate(ang); x.beginPath(); x.roundRect(-L / 2, -T / 2, L, T, T / 2);
+      x.fillStyle = on ? '#ffd54a' : 'rgba(255,255,255,.92)'; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = '#222'; x.stroke(); x.restore();
+    }
+    P.forEach((p, i) => {
+      const on = act && act.kind === 'corner' && act.i === i;
+      x.beginPath(); x.arc(p[0], p[1], 10 * dpr, 0, Math.PI * 2); x.fillStyle = on ? '#ffd54a' : 'rgba(255,255,255,.92)'; x.fill(); x.lineWidth = 2 * dpr; x.strokeStyle = '#222'; x.stroke();
+    });
+  },
+  // kính lúp ở góc khung xem, phóng chỗ đang kéo (qx, qy: toạ độ ảnh gốc)
+  loupe(x, img, qx, qy, scrP, sc, CW, CH, dpr, ang) {
+    if (sc >= 1.5 * dpr) return;   // đã phóng to đủ rõ thì không cần kính lúp che ảnh
+    const R = 70 * dpr, zoom = 4, cx = scrP[0] < CW / 2 ? CW - R - 12 * dpr : R + 12 * dpr, cy = scrP[1] < CH / 2 ? CH - R - 12 * dpr : R + 12 * dpr, half = R / (zoom * sc);
+    x.save(); x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.clip(); x.fillStyle = '#111'; x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    x.drawImage(img, qx - half, qy - half, half * 2, half * 2, cx - R, cy - R, R * 2, R * 2); x.restore();
+    x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.lineWidth = 3 * dpr; x.strokeStyle = '#fff'; x.stroke();
+    x.save(); x.translate(cx, cy); x.rotate(ang || 0); x.strokeStyle = '#ffd54a'; x.lineWidth = 1.5 * dpr; x.beginPath();
+    if (ang == null) { x.moveTo(-14 * dpr, 0); x.lineTo(14 * dpr, 0); x.moveTo(0, -14 * dpr); x.lineTo(0, 14 * dpr); } else { x.moveTo(-R, 0); x.lineTo(R, 0); }
+    x.stroke(); x.restore();
+  },
+  // phóng to, thu nhỏ khung nắn. v = { z, cx, cy }: z = 1 là vừa khung; (cx, cy) là điểm ảnh nằm giữa khung
+  view(v, sw, sh, CW, CH, m, dpr) {
+    const fit = Math.min((CW - 2 * m) / sw, (CH - 2 * m) / sh), sc = fit * v.z, pad = 40 * dpr / sc, hx = CW / 2 / sc, hy = CH / 2 / sc;
+    v.cx = sw * sc + 80 * dpr <= CW ? sw / 2 : Math.max(hx - pad, Math.min(sw - hx + pad, v.cx));
+    v.cy = sh * sc + 80 * dpr <= CH ? sh / 2 : Math.max(hy - pad, Math.min(sh - hy + pad, v.cy));
+    return { fit, sc, ox: CW / 2 - v.cx * sc, oy: CH / 2 - v.cy * sc };
+  },
+  // phóng quanh điểm p trên khung (điểm ảnh dưới p đứng yên)
+  zoomAt(v, t, p, f, zmax, CW, CH) {
+    const z = Math.max(0.5, Math.min(zmax, v.z * f)), fx = (p[0] - t.ox) / t.sc, fy = (p[1] - t.oy) / t.sc, sc2 = t.fit * z;
+    v.z = z; v.cx = fx - (p[0] - CW / 2) / sc2; v.cy = fy - (p[1] - CH / 2) / sc2;
+  },
+  zmax(t, dpr) { return Math.max(2, 10 * dpr / t.fit); },
+  // vẽ ảnh: ảnh thu nhỏ khi xem cả ảnh, ảnh gốc (chỉ phần đang thấy) khi phóng to để thấy rõ mép
+  img(x, src, disp, t, CW, CH) {
+    const sw = src.width, sh = src.height, k = disp.width / sw;
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    if (t.sc <= k * 1.25) { x.drawImage(disp, t.ox, t.oy, sw * t.sc, sh * t.sc); return; }
+    const x0 = Math.max(0, Math.floor(-t.ox / t.sc)), y0 = Math.max(0, Math.floor(-t.oy / t.sc)), x1 = Math.min(sw, Math.ceil((CW - t.ox) / t.sc)), y1 = Math.min(sh, Math.ceil((CH - t.oy) / t.sc));
+    if (x1 > x0 && y1 > y0) x.drawImage(src, x0, y0, x1 - x0, y1 - y0, t.ox + x0 * t.sc, t.oy + y0 * t.sc, (x1 - x0) * t.sc, (y1 - y0) * t.sc);
+  },
+  // chụm, xoè 2 ngón
+  pinchStart(pts, t) {
+    const [a, b] = pts, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    return { d0: Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), s: [(m[0] - t.ox) / t.sc, (m[1] - t.oy) / t.sc], z0: null };
+  },
+  pinchMove(pz, pts, v, t, zmax, CW, CH) {
+    const [a, b] = pts, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    if (pz.z0 == null) pz.z0 = v.z;
+    v.z = Math.max(0.5, Math.min(zmax, pz.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pz.d0));
+    const sc = t.fit * v.z; v.cx = pz.s[0] - (m[0] - CW / 2) / sc; v.cy = pz.s[1] - (m[1] - CH / 2) / sc;
+  },
+};
+// thứ tự 4 góc: trên trái, trên phải, dưới phải, dưới trái
+function orderQ(q) {
+  const cx = q.reduce((a, p) => a + p[0], 0) / 4, cy = q.reduce((a, p) => a + p[1], 0) / 4;
+  const r = q.slice().sort((a, b) => Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx));
+  let k = 0, best = 1e18; r.forEach((p, i) => { const v = p[0] + p[1]; if (v < best) { best = v; k = i; } });
+  return [0, 1, 2, 3].map(i => r[(k + i) % 4].slice());
+}
+// tỉ lệ rộng/cao thật của tờ giấy từ 4 góc trên ảnh chụp (máy ảnh lỗ kim, tâm quang học ở giữa ảnh; Zhang & He 2007)
+function trueAspect(q, sw, sh) {
+  const u0 = sw / 2, v0 = sh / 2, m = [q[0], q[1], q[3], q[2]].map(p => [p[0] - u0, p[1] - v0, 1]);   // trên trái, trên phải, dưới trái, dưới phải
+  const cr = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dt = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const c14 = cr(m[0], m[3]), k2 = dt(c14, m[2]) / dt(cr(m[1], m[3]), m[2]), k3 = dt(c14, m[1]) / dt(cr(m[2], m[3]), m[1]);
+  if (!isFinite(k2) || !isFinite(k3)) return null;
+  const n2 = m[1].map((v, i) => k2 * v - m[0][i]), n3 = m[2].map((v, i) => k3 * v - m[0][i]);
+  const f2 = -(n2[0] * n3[0] + n2[1] * n3[1]) / (n2[2] * n3[2]), D = Math.max(sw, sh);
+  let r2;
+  if (isFinite(f2) && f2 > (0.4 * D) ** 2 && f2 < (6 * D) ** 2) r2 = (n2[0] ** 2 / f2 + n2[1] ** 2 / f2 + n2[2] ** 2) / (n3[0] ** 2 / f2 + n3[1] ** 2 / f2 + n3[2] ** 2);
+  else r2 = (n2[0] ** 2 + n2[1] ** 2) / (n3[0] ** 2 + n3[1] ** 2);    // gần như chụp thẳng: hai cạnh song song
+  return r2 > 0 && isFinite(r2) ? Math.sqrt(r2) : null;
+}
+const isRect = q => Math.abs(q[0][1] - q[1][1]) < 0.5 && Math.abs(q[2][1] - q[3][1]) < 0.5 && Math.abs(q[0][0] - q[3][0]) < 0.5 && Math.abs(q[1][0] - q[2][0]) < 0.5;
+// ảnh làm việc cỡ cạnh dài ≤ MAXW: vùng chọn (cắt thẳng, hoặc nắn phối cảnh theo 4 góc), sau đó xoay nhẹ
+function workCanvas() {
+  const sw = S.src.width, sh = S.src.height;
+  let c;
+  if (!S.quad || isRect(S.quad)) {
+    const r = S.quad ? { x: S.quad[0][0], y: S.quad[0][1], w: S.quad[1][0] - S.quad[0][0], h: S.quad[3][1] - S.quad[0][1] } : { x: 0, y: 0, w: sw, h: sh };
+    const k = Math.min(1, MAXW / Math.max(r.w, r.h));
+    c = cropCanvas(S.src, r.x, r.y, r.w, r.h, Math.max(1, Math.round(r.w * k)), Math.max(1, Math.round(r.h * k)));
+  } else {
+    const q = orderQ(S.quad), L = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+    let ow = Math.max(L(q[0], q[1]), L(q[3], q[2])), oh = Math.max(L(q[0], q[3]), L(q[1], q[2]));
+    const ar = trueAspect(q, sw, sh);   // tỉ lệ thật của tờ giấy, để dấu tròn không thành bầu dục
+    if (ar) { const ea = ow / oh; if (ar / ea < 1.3 && ea / ar < 1.3) { if (ar > ea) ow = oh * ar; else oh = ow / ar; } }
+    const k = Math.min(1, MAXW / Math.max(ow, oh));
+    const w = Math.max(1, Math.round(ow * k)), h = Math.max(1, Math.round(oh * k));
+    if (!S.srcData) S.srcData = S.src.getContext('2d').getImageData(0, 0, sw, sh).data;
+    // phép chiếu ô vuông đơn vị → tứ giác (Heckbert)
+    const [x0, y0] = q[0], [x1, y1] = q[1], [x2, y2] = q[2], [x3, y3] = q[3];
+    const dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
+    const g = Math.abs(den) < 1e-9 ? 0 : (dx3 * dy2 - dx2 * dy3) / den, hh = Math.abs(den) < 1e-9 ? 0 : (dx1 * dy3 - dx3 * dy1) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + hh * x3, d = y1 - y0 + g * y1, e = y3 - y0 + hh * y3;
+    // mẫu thô phải lọc trước khi thu nhỏ nhiều: thu ảnh nguồn về cỡ gần cỡ đích rồi mới lấy mẫu
+    let src = S.srcData, SW = sw, SH = sh, f = 1;
+    if (k < 0.7) { f = Math.max(k, 0.25); SW = Math.max(1, Math.round(sw * f)); SH = Math.max(1, Math.round(sh * f)); src = cropCanvas(S.src, 0, 0, sw, sh, SW, SH).getContext('2d').getImageData(0, 0, SW, SH).data; }
+    const out = new ImageData(w, h), od = out.data;
+    for (let y = 0; y < h; y++) {
+      const v = (y + 0.5) / h;
+      for (let x = 0; x < w; x++) {
+        const u = (x + 0.5) / w, z = g * u + hh * v + 1, X = ((a * u + b * v + x0) / z) * f - 0.5, Y = ((d * u + e * v + y0) / z) * f - 0.5;
+        const xi = Math.max(0, Math.min(SW - 2, Math.floor(X))), yi = Math.max(0, Math.min(SH - 2, Math.floor(Y))), fx = Math.max(0, Math.min(1, X - xi)), fy = Math.max(0, Math.min(1, Y - yi));
+        const i00 = (yi * SW + xi) * 4, i01 = i00 + 4, i10 = i00 + SW * 4, i11 = i10 + 4, o = (y * w + x) * 4;
+        for (let ch = 0; ch < 3; ch++) od[o + ch] = (src[i00 + ch] * (1 - fx) + src[i01 + ch] * fx) * (1 - fy) + (src[i10 + ch] * (1 - fx) + src[i11 + ch] * fx) * fy;
+        od[o + 3] = 255;
+      }
+    }
+    c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').putImageData(out, 0, 0);
+  }
+  if (!S.ang) return c;
+  // xoay nhẹ: nới khung cho khỏi mất góc, phần trống tô bằng màu giấy ở viền ảnh
+  const w = c.width, h = c.height, t = S.ang * Math.PI / 180, cs = Math.abs(Math.cos(t)), sn = Math.abs(Math.sin(t));
+  const W2 = Math.round(w * cs + h * sn), H2 = Math.round(w * sn + h * cs), d = c.getContext('2d').getImageData(0, 0, w, h).data;
+  const ch = [[], [], []];
+  for (let x = 0; x < w; x += Math.max(1, w >> 6)) for (const y of [0, h - 1]) { const o = (y * w + x) * 4; for (let k = 0; k < 3; k++) ch[k].push(d[o + k]); }
+  for (let y = 0; y < h; y += Math.max(1, h >> 6)) for (const x of [0, w - 1]) { const o = (y * w + x) * 4; for (let k = 0; k < 3; k++) ch[k].push(d[o + k]); }
+  const med = a => a.sort((p, q) => p - q)[a.length >> 1];
+  const r = document.createElement('canvas'); r.width = W2; r.height = H2; const x = r.getContext('2d');
+  x.fillStyle = `rgb(${med(ch[0])},${med(ch[1])},${med(ch[2])})`; x.fillRect(0, 0, W2, H2);
+  x.translate(W2 / 2, H2 / 2); x.rotate(t); x.imageSmoothingQuality = 'high'; x.drawImage(c, -w / 2, -h / 2);
+  return r;
+}
+
+// ===================== bước A: làm phẳng giấy, tách lớp mực =====================
+function analyze() {
+  const c = workCanvas(), w = c.width, h = c.height, n = w * h, k = 1, r = S.quad, px = c.getContext('2d').getImageData(0, 0, w, h).data;
+  // nền giấy: thu nhỏ, lấp nét mực bằng lọc cực đại rồi cực tiểu, làm mờ, phóng lại
+  const bs = Math.max(1, Math.max(w, h) / 160), bw = Math.max(1, Math.round(w / bs)), bh = Math.max(1, Math.round(h / bs));
+  const sm = cropCanvas(c, 0, 0, w, h, bw, bh).getContext('2d').getImageData(0, 0, bw, bh).data, R = 4, B = [];
+  for (let ch = 0; ch < 3; ch++) {
+    let a = new Float32Array(bw * bh); for (let i = 0; i < bw * bh; i++) a[i] = sm[i * 4 + ch];
+    a = rankF(rankF(a, bw, bh, R, true), bw, bh, R, false); a = boxF(boxF(a, bw, bh, R), bw, bh, R); B.push(a);
+  }
+  const X0 = new Int32Array(w), X1 = new Int32Array(w), FX = new Float32Array(w);
+  for (let x = 0; x < w; x++) { const u = Math.max(0, Math.min(bw - 1, (x + 0.5) / w * bw - 0.5)), u0 = Math.floor(u); X0[x] = u0; X1[x] = Math.min(bw - 1, u0 + 1); FX[x] = u - u0; }
+  const D = new Float32Array(n * 3);   // độ hấp thụ của mực ở từng kênh (0 = giấy trắng)
+  for (let y = 0; y < h; y++) {
+    const v = Math.max(0, Math.min(bh - 1, (y + 0.5) / h * bh - 0.5)), v0 = Math.floor(v), v1 = Math.min(bh - 1, v0 + 1), fy = v - v0, r0 = v0 * bw, r1 = v1 * bw;
+    for (let x = 0; x < w; x++) {
+      const i = y * w + x, a0 = r0 + X0[x], a1 = r0 + X1[x], b0 = r1 + X0[x], b1 = r1 + X1[x], fx = FX[x];
+      for (let ch = 0; ch < 3; ch++) {
+        const Bc = B[ch], bg = ((Bc[a0] * (1 - fx) + Bc[a1] * fx) * (1 - fy) + (Bc[b0] * (1 - fx) + Bc[b1] * fx) * fy) * 0.97;
+        const d = 1 - px[i * 4 + ch] / Math.max(bg, 12);
+        D[i * 3 + ch] = d > 0 ? d : 0;
+      }
+    }
+  }
+  // phân loại mực theo màu (so với độ đậm của chính điểm đó): đỏ = con dấu; xanh, tím… = chữ ký; đen = chữ in hoặc chữ ký mực đen
+  const step = Math.max(1, Math.floor(n / 250000)), cls = { R: [], B: [], K: [] };
+  for (let i = 0; i < n; i += step) {
+    const dr = D[i * 3], dg = D[i * 3 + 1], db = D[i * 3 + 2];
+    if (Math.max(dr, dg, db) < 0.22) continue;
+    const nr = 1 - dr, ng = 1 - dg, nb = 1 - db, mn = Math.min(nr, ng, nb), den = 1.001 - mn;
+    const red = (nr - Math.max(ng, nb)) / den, blue = (nb - Math.max(nr, ng)) / den, chroma = (Math.max(nr, ng, nb) - mn) / den;
+    cls[red > 0.3 ? 'R' : blue > 0.12 || chroma > 0.3 ? 'B' : 'K'].push(i);
+  }
+  // màu lõi của mực: trung bình 30 % điểm đậm nhất
+  const core = list => {
+    const arr = list.map(i => [D[i * 3] + D[i * 3 + 1] + D[i * 3 + 2], i]).sort((a, b) => b[0] - a[0]);
+    const m = Math.max(1, Math.round(arr.length * 0.3)), a = [0, 0, 0];
+    for (let j = 0; j < m; j++) { const i = arr[j][1]; a[0] += D[i * 3]; a[1] += D[i * 3 + 1]; a[2] += D[i * 3 + 2]; }
+    return a.map(v => Math.max(0.02, v / m));
+  };
+  const minCnt = Math.max(60, n * 0.0004), big = Math.max(cls.R.length, cls.B.length, cls.K.length), V = {};
+  for (const c of ['R', 'B', 'K']) if (cls[c].length * step > minCnt && cls[c].length >= big * 0.03) { const v = core(cls[c]); if (v[0] + v[1] + v[2] > 0.5) V[c] = v; }
+  // mực xanh đen và mực đen gần như cùng màu: gộp làm một
+  if (V.B && V.K && dot(V.B, V.K) / Math.sqrt(dot(V.B, V.B) * dot(V.K, V.K)) > 0.985) { V.B = core(cls.B.concat(cls.K)); delete V.K; }
+  const vec = { R: V.R || null, S: V.B || V.K || null, X: V.B && V.K ? V.K : null };
+  // tách các lớp mực theo từng điểm bằng mật độ quang học (-log): hai lớp mực chồng nhau thì mật độ cộng lại,
+  // nên chỗ chữ ký đè lên dấu vẫn tách đủ cả hai. Giải bình phương tối thiểu với hệ số không âm.
+  const keys = LAYERS.filter(L => vec[L]), lin = keys.map(L => vec[L]), m = lin.length, a = {};
+  const vs = lin.map(v => v.map(c => -Math.log(Math.max(0.01, 1 - c)))), ln2 = lin.map(v => dot(v, v));
+  for (const L of keys) a[L] = new Float32Array(n);
+  if (m) {
+    const subs = [];
+    for (let mask = (1 << m) - 1; mask > 0; mask--) {
+      const idx = []; for (let j = 0; j < m; j++) if (mask >> j & 1) idx.push(j);
+      const inv = invert(idx.map(p => idx.map(q => dot(vs[p], vs[q])))); if (inv) subs.push({ idx, inv });
+    }
+    subs.sort((p, q) => q.idx.length - p.idx.length);
+    const p = new Float64Array(m), best = new Float64Array(m), x = new Float64Array(m);
+    for (let i = 0; i < n; i++) {
+      if (D[i * 3] + D[i * 3 + 1] + D[i * 3 + 2] < 0.02) continue;
+      const d0 = -Math.log(Math.max(0.01, 1 - D[i * 3])), d1 = -Math.log(Math.max(0.01, 1 - D[i * 3 + 1])), d2 = -Math.log(Math.max(0.01, 1 - D[i * 3 + 2]));
+      for (let j = 0; j < m; j++) p[j] = d0 * vs[j][0] + d1 * vs[j][1] + d2 * vs[j][2];
+      let gain = 0, found = false;
+      for (const s of subs) {
+        const k = s.idx.length; let ok = true, g = 0;
+        for (let u = 0; u < k; u++) { let v = 0; for (let t = 0; t < k; t++) v += s.inv[u][t] * p[s.idx[t]]; if (v < 0) { ok = false; break; } x[u] = v; g += v * p[s.idx[u]]; }
+        if (!ok || g <= gain) continue;
+        gain = g; found = true; best.fill(0); for (let u = 0; u < k; u++) best[s.idx[u]] = x[u];
+        if (k === m) break;           // nghiệm đủ mọi lớp mà không âm thì đã tối ưu
+      }
+      // đổi lượng mực của từng lớp ra độ phủ như khi lớp đó nằm một mình trên giấy
+      if (found) for (let j = 0; j < m; j++) {
+        const q = best[j]; if (q <= 0) continue;
+        const v = lin[j], o = vs[j], al = ((1 - Math.exp(-q * o[0])) * v[0] + (1 - Math.exp(-q * o[1])) * v[1] + (1 - Math.exp(-q * o[2])) * v[2]) / ln2[j];
+        a[keys[j]][i] = al > 1.5 ? 1.5 : al;
+      }
+    }
+  }
+  const K = {}; for (const L of keys) K[L] = vec[L].map(v => (1 - Math.min(1, v)) * 255);
+  W = { w, h, n, k, r, a, b: {}, bSig: -1, K, E: new Uint8Array(n), undo: [] };
+  if (S.autoCol && K.S) { const nm = inkName(K.S); S.colS = nm === 'mực xanh' ? SIG_PRESETS[0][1] : nm === 'mực đen' ? SIG_PRESETS[2][1] : 'orig'; }
+  S.autoCol = false;
+  if (S.mode === 'sig' && !a.S || S.mode === 'stamp' && !a.R) S.mode = 'both';
+  statFound();
+}
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+function invert(G) {
+  const k = G.length;
+  if (k === 1) return G[0][0] > 1e-6 ? [[1 / G[0][0]]] : null;
+  if (k === 2) { const d = G[0][0] * G[1][1] - G[0][1] * G[1][0]; return Math.abs(d) < 1e-6 ? null : [[G[1][1] / d, -G[0][1] / d], [-G[1][0] / d, G[0][0] / d]]; }
+  const [[a, b, c], [d, e, f], [g, h, i]] = G, A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  if (Math.abs(det) < 1e-7) return null;
+  return [[A / det, -(b * i - c * h) / det, (b * f - c * e) / det], [B / det, (a * i - c * g) / det, -(a * f - c * d) / det], [C / det, -(a * h - b * g) / det, (a * e - b * d) / det]];
+}
+function statFound() {
+  const a = W.a;
+  if (!a.R && !a.S) { setStat('Không thấy nét mực nào. Ảnh có thể quá mờ, quá tối hoặc không có chữ ký, con dấu.', 'warn'); return; }
+  const parts = [];
+  if (a.R) parts.push('con dấu (mực đỏ)');
+  if (a.S) parts.push(`chữ ký (${inkName(W.K.S)})`);
+  setStat('Đã tách: ' + parts.join(' và ') + '.' + (a.X ? ' Đã bỏ nét mực đen khác (thường là chữ in); tick ô ở mục 2 nếu muốn giữ.' : ' Kéo các thanh ở mục 5 nếu nét còn bẩn hoặc quá mảnh.'), 'ok');
+}
+function inkName(K) {
+  const [r, g, b] = K, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+  if (mx - mn < 40) return 'mực đen';
+  if (b >= r && b >= g) return 'mực xanh';
+  if (r > g && b > g) return 'mực tím';
+  return 'mực màu';
+}
+
+// ===================== bước B: làm mượt; bước C: lọc nền, đậm nét, tẩy, bỏ đốm =====================
+function blurLayers() {
+  const sig = S.p.smooth / 100 * 1.6;
+  if (W.bSig === sig) return;
+  for (const L of LAYERS) if (W.a[L]) W.b[L] = sig > 0.05 ? gauss(W.a[L], W.w, W.h, sig) : W.a[L];
+  W.bSig = sig;
+}
+function levelsOf() { const lo = 0.03 + S.p.clean / 100 * 0.37; return [lo, Math.max(lo + 0.08, 1 - S.p.bold / 100 * 0.6)]; }
+function shapeLayers() {
+  const { w, h, n, E } = W, [lo, hi] = levelsOf(), dv = 1 / (hi - lo), f = {};
+  for (const L of LAYERS) {
+    const b = W.b[L]; if (!b) continue;
+    const o = new Float32Array(n);
+    for (let i = 0; i < n; i++) { if (E[i]) continue; const v = (b[i] - lo) * dv; o[i] = v <= 0.04 ? 0 : v >= 1 ? 1 : v; }   // dưới 4 % coi như giấy
+    f[L] = o;
+  }
+  const keep = new Uint8Array(n); for (let i = 0; i < n; i++) keep[i] = E[i] ? 0 : 1;
+  F = { f, keep, lo, hi, box: S.freeze && F ? F.box : null };
+  const minA = Math.round((S.p.speck / 100) ** 2 * n * 0.0004);
+  if (!S.dragging && minA >= 2) removeSpecks(sel('all').map(L => f[L]), w, h, minA, keep);
+  if (!S.freeze) F.box = bbox(sel('all').map(L => f[L]));
+}
+// các lớp đưa ra ảnh, theo thứ tự vẽ dưới → trên. which: 'all' | 'sig' | 'stamp'
+function sel(which) {
+  const f = F.f, out = [];
+  if (which === 'sig') { if (f.S) out.push('S'); return out; }
+  if (which === 'stamp') { if (f.R) out.push('R'); return out; }
+  if (f.X && S.keepX && S.mode !== 'stamp') out.push('X');
+  if (f.R && S.mode !== 'sig') out.push('R');
+  if (f.S && S.mode !== 'stamp') out.push('S');
+  return out;
+}
+// bỏ cụm mực nhỏ hơn minA điểm (bụi, chấm bẩn) và cụm nhỏ nằm xa hẳn vùng mực chính (vết bẩn ở mép giấy)
+function removeSpecks(list, w, h, minA, keep) {
+  if (!list.length) return;
+  const n = w * h, lab = new Int32Array(n), st = new Int32Array(n), on = new Uint8Array(n), area = [0], bx = [null], mx = [0];
+  for (const a of list) for (let i = 0; i < n; i++) if (a[i] > 0.04) on[i] = 1;
+  let nl = 0, total = 0;
+  for (let s = 0; s < n; s++) {
+    if (lab[s] || !on[s]) continue;
+    nl++; let top = 0, cnt = 0, x0 = w, y0 = h, x1 = 0, y1 = 0, peak = 0; st[top++] = s; lab[s] = nl;
+    while (top) {
+      const i = st[--top]; cnt++;
+      for (const a of list) if (a[i] > peak) peak = a[i];
+      const x = i % w, y = (i - x) / w;
+      if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+      for (let dy = -1; dy <= 1; dy++) {
+        const yy = y + dy; if (yy < 0 || yy >= h) continue;
+        for (let dx = -1; dx <= 1; dx++) {
+          const xx = x + dx; if (xx < 0 || xx >= w) continue;
+          const j = yy * w + xx; if (!lab[j] && on[j]) { lab[j] = nl; st[top++] = j; }
+        }
+      }
+    }
+    area.push(cnt); bx.push([x0, y0, x1, y1]); mx.push(peak); total += cnt;
+  }
+  const bigA = Math.max(minA * 4, total * 0.01); let U = null;
+  for (let l = 1; l <= nl; l++) if (area[l] >= bigA && mx[l] > 0.6) { const b = bx[l]; U = U ? [Math.min(U[0], b[0]), Math.min(U[1], b[1]), Math.max(U[2], b[2]), Math.max(U[3], b[3])] : b.slice(); }
+  const mg = 0.04 * Math.max(w, h), kill = new Uint8Array(nl + 1); let any = false;
+  for (let l = 1; l <= nl; l++) {
+    const b = bx[l];
+    const far = U && (b[2] < U[0] - mg || b[0] > U[2] + mg || b[3] < U[1] - mg || b[1] > U[3] + mg);
+    if (area[l] < minA || (far && (area[l] < total * 0.05 || mx[l] < 0.5))) { kill[l] = 1; any = true; }
+  }
+  if (any) for (let i = 0; i < n; i++) if (lab[i] && kill[lab[i]]) { for (const a of list) a[i] = 0; keep[i] = 0; }
+}
+function bbox(list) {
+  if (!list.length) return null;
+  const { w, h } = W; let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) {
+    const row = y * w; let any = false;
+    for (let x = 0; x < w; x++) {
+      const i = row + x; let on = false;
+      for (const a of list) if (a[i] > 0.02) { on = true; break; }
+      if (on) { any = true; if (x < x0) x0 = x; if (x > x1) x1 = x; }
+    }
+    if (any) { if (y < y0) y0 = y; y1 = y; }
+  }
+  return x1 < 0 ? null : { x0, y0, x1, y1 };
+}
+
+// ===================== bước D: tô màu, ghép lớp =====================
+function inkColor(L) {
+  if (L === 'X') return [21, 21, 21];
+  const v = L === 'R' ? S.colR : S.colS;
+  if (v !== 'orig') return hex2rgb(v);
+  return vivid(W.K[L]);
+}
+// màu gốc làm tươi hơn: tăng bão hoà, không để quá nhạt
+function vivid(K) {
+  let [r, g, b] = K.map(v => v / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let hh = 0, s = 0;
+  if (d > 1e-4) { s = d / (1 - Math.abs(2 * l - 1)); hh = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; }
+  s = Math.min(1, s * 1.3); const L2 = Math.min(l, 0.45);
+  const C = (1 - Math.abs(2 * L2 - 1)) * s, X = C * (1 - Math.abs(hh % 2 - 1)), m = L2 - C / 2;
+  const t = [[C, X, 0], [X, C, 0], [0, C, X], [0, X, C], [X, 0, C], [C, 0, X]][Math.floor(hh) % 6];
+  return t.map(v => (v + m) * 255);
+}
+// ghép các lớp (dưới → trên), mỗi lớp một màu phẳng với độ trong theo nét mực
+function compose(list, cw, ch) {
+  const id = new ImageData(cw, ch), d = id.data, n = cw * ch;
+  for (let i = 0; i < n; i++) {
+    let A = 0, r = 0, g = 0, b = 0;
+    for (const [a, c] of list) { const t = a[i]; if (t <= 0) continue; const u = 1 - t; r = c[0] * t + r * u; g = c[1] * t + g * u; b = c[2] * t + b * u; A = t + A * u; }
+    if (A <= 0.002) continue;
+    const o = i * 4, ia = 1 / A; d[o] = r * ia; d[o + 1] = g * ia; d[o + 2] = b * ia; d[o + 3] = A * 255 + 0.5;
+  }
+  return id;
+}
+function cropArr(a, box) {
+  const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, o = new Float32Array(bw * bh);
+  for (let y = 0; y < bh; y++) o.set(a.subarray((box.y0 + y) * W.w + box.x0, (box.y0 + y) * W.w + box.x0 + bw), y * bw);
+  return o;
+}
+// phóng một lớp (trong khung bao) lên s lần bằng nội suy mượt của trình duyệt
+function upArr(a, box, s, maxV) {
+  const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, c = document.createElement('canvas'); c.width = bw; c.height = bh;
+  const id = new ImageData(bw, bh), d = id.data;
+  for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+    const v = Math.min(255, a[(box.y0 + y) * W.w + box.x0 + x] / maxV * 255), o = (y * bw + x) * 4; d[o] = d[o + 1] = d[o + 2] = v; d[o + 3] = 255;
+  }
+  c.getContext('2d').putImageData(id, 0, 0);
+  const cw = Math.round(bw * s), ch = Math.round(bh * s), u = cropCanvas(c, 0, 0, bw, bh, cw, ch), ud = u.getContext('2d').getImageData(0, 0, cw, ch).data;
+  const o = new Float32Array(cw * ch); for (let i = 0; i < cw * ch; i++) o[i] = ud[i * 4] / 255 * maxV;
+  return o;
+}
+function composePreview() {
+  OC = null; if (!F || !F.box) return;
+  const b = F.box, bw = b.x1 - b.x0 + 1, bh = b.y1 - b.y0 + 1;
+  const id = compose(sel('all').map(L => [cropArr(F.f[L], b), inkColor(L)]), bw, bh);
+  OC = document.createElement('canvas'); OC.width = bw; OC.height = bh; OC.getContext('2d').putImageData(id, 0, 0);
+}
+// bố cục ảnh xuất (đơn vị: pixel ảnh xuất) cho hình cỡ bw × bh
+function outLayout(bw, bh) {
+  const p = S.p.pad;
+  if (S.scale !== 'px') { const cw = Math.round(bw * S.scale), ch = Math.round(bh * S.scale); return { W: cw + 2 * p, H: ch + 2 * p, dx: p, dy: p, dw: cw, dh: ch }; }
+  const Wt = S.pxW, aw = Math.max(1, Wt - 2 * p);
+  const Ht = S.pxLock ? Math.max(1, Math.round(aw * bh / bw) + 2 * p) : S.pxH, ah = Math.max(1, Ht - 2 * p);
+  if (S.pxFit === 'stretch' && !S.pxLock) return { W: Wt, H: Ht, dx: p, dy: p, dw: aw, dh: ah };
+  const sc = Math.min(aw / bw, ah / bh), dw = bw * sc, dh = bh * sc;
+  return { W: Wt, H: Ht, dx: (Wt - dw) / 2, dy: (Ht - dh) / 2, dw, dh };
+}
+// ảnh xuất: 'all' | 'sig' | 'stamp'
+function makeOutput(which, fmt) {
+  if (!F) return null;
+  const Ls = sel(which), box = (which === 'all' && F.box) || bbox(Ls.map(L => F.f[L])); if (!box) return null;
+  const bw = box.x1 - box.x0 + 1, bh = box.y1 - box.y0 + 1, LO = outLayout(bw, bh);
+  // dựng hình ở cỡ bằng hoặc lớn hơn cỡ cần (tối đa gấp 4) rồi thu về đúng khung
+  const s = Math.min(4, Math.max(1, Math.round(Math.max(LO.dw / bw, LO.dh / bh) * 100) / 100)), cw = Math.round(bw * s), ch = Math.round(bh * s);
+  let list;
+  if (s === 1) list = Ls.map(L => [cropArr(F.f[L], box), inkColor(L)]);
+  else {
+    // phóng lớp mực thô rồi mới lọc nền, đậm nét: mép nét mượt thay vì vỡ hạt
+    const kp = upArr(F.keep, box, s, 1), dv = 1 / (F.hi - F.lo);
+    list = Ls.map(L => {
+      const u = upArr(W.b[L], box, s, 1.5);
+      for (let i = 0; i < u.length; i++) { const v = (u[i] - F.lo) * dv; u[i] = (v <= 0.04 ? 0 : v >= 1 ? 1 : v) * kp[i]; }
+      return [u, inkColor(L)];
+    });
+  }
+  let t = document.createElement('canvas'); t.width = cw; t.height = ch; t.getContext('2d').putImageData(compose(list, cw, ch), 0, 0);
+  // thu nhỏ từng nửa một cho nét mảnh không bị răng cưa
+  while (t.width > LO.dw * 2.2 && t.height > LO.dh * 2.2) t = cropCanvas(t, 0, 0, t.width, t.height, Math.round(t.width / 2), Math.round(t.height / 2));
+  const c = document.createElement('canvas'); c.width = LO.W; c.height = LO.H;
+  const x = c.getContext('2d'); if ((fmt || S.fmt) === 'jpg') { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); }
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  if (t.width === LO.dw && t.height === LO.dh && LO.dx === Math.round(LO.dx) && LO.dy === Math.round(LO.dy)) x.drawImage(t, LO.dx, LO.dy);
+  else x.drawImage(t, LO.dx, LO.dy, LO.dw, LO.dh);
+  return c;
+}
+
+// ===================== vẽ khung xem =====================
+const cv = $('cv'), stage = $('stage');
+let hover = null, roiDrag = null, checker = null;
+function bgPaint(x, X, Y, Wd, Ht) {
+  x.save(); x.beginPath(); x.rect(X, Y, Wd, Ht); x.clip();
+  if (S.bg === 'white') { x.fillStyle = '#fff'; x.fillRect(X, Y, Wd, Ht); }
+  else if (S.bg === 'dark') { x.fillStyle = '#3a3d44'; x.fillRect(X, Y, Wd, Ht); }
+  else if (S.bg === 'paper') {
+    x.fillStyle = '#fbfaf5'; x.fillRect(X, Y, Wd, Ht);
+    const dpr = devicePixelRatio || 1, lh = 22 * dpr; x.fillStyle = '#c9ccd4';
+    for (let yy = Y + 10 * dpr, k = 0; yy < Y + Ht; yy += lh, k++) {
+      for (let xx = X + 8 * dpr; xx < X + Wd - 8 * dpr; ) { const ww = (14 + ((k * 7 + xx) % 23)) * dpr; x.fillRect(xx, yy, Math.min(ww, X + Wd - 8 * dpr - xx), 5 * dpr); xx += ww + 6 * dpr; }
+    }
+  } else {
+    if (!checker) { const c = document.createElement('canvas'), q = 10; c.width = c.height = q * 2; const cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, q * 2, q * 2); cx.fillStyle = '#e4e4e4'; cx.fillRect(0, 0, q, q); cx.fillRect(q, q, q, q); checker = x.createPattern(c, 'repeat'); }
+    x.fillStyle = checker; x.fillRect(X, Y, Wd, Ht);
+  }
+  x.restore();
+}
+const ZB = 44;   // chiều cao thanh phóng to (px)
+function draw() {
+  const dpr = devicePixelRatio || 1, CW = Math.max(1, Math.round(stage.clientWidth * dpr)), CH = Math.max(1, Math.round(stage.clientHeight * dpr));
+  if (cv.width !== CW || cv.height !== CH) { cv.width = CW; cv.height = CH; checker = null; }
+  const x = cv.getContext('2d'); x.clearRect(0, 0, CW, CH); T = null;
+  $('ph').hidden = !!S.src; $('zbar').hidden = !S.src || S.view !== 'src';
+  if (!S.src) return;
+  const m = 16 * dpr;
+  if (S.view === 'src') {
+    const sw = S.src.width, sh = S.src.height, V = S.zv || (S.zv = { z: 1, cx: sw / 2, cy: sh / 2 }), t = QE.view(V, sw, sh, CW, CH - ZB * dpr, m, dpr), ox = t.ox, oy = t.oy;
+    QE.img(x, S.src, S.disp, t, CW, CH);
+    T = { kind: 'src', ox, oy, sc: t.sc, fit: t.fit };
+    $('zPct').textContent = Math.round(V.z * 100) + '%';
+    const q = roiDrag ? rectQ(normRect(roiDrag.a, roiDrag.b)) : S.quad;
+    if (q) {
+      const P = q.map(c => [ox + c[0] * T.sc, oy + c[1] * T.sc]);
+      x.save(); x.fillStyle = 'rgba(20,22,26,.55)'; x.beginPath(); x.rect(ox, oy, sw * t.sc, sh * t.sc);
+      x.moveTo(P[0][0], P[0][1]); for (let i = 3; i >= 0; i--) x.lineTo(P[i][0], P[i][1]); x.closePath(); x.fill('evenodd');
+      x.strokeStyle = '#ffd54a'; x.lineWidth = 2 * dpr; x.beginPath(); P.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); x.restore();
+      if (S.roiMode && !roiDrag) {
+        QE.draw(x, P, qDrag && qDrag.h, dpr);
+        if (qDrag) {
+          const a = qDrag.h, c = a.kind === 'corner' ? q[a.i] : QE.mid(q, a.i), sp = [ox + c[0] * T.sc, oy + c[1] * T.sc];
+          QE.loupe(x, S.src, c[0], c[1], sp, T.sc, CW, CH, dpr, a.kind === 'edge' ? Math.atan2(q[(a.i + 1) % 4][1] - q[a.i][1], q[(a.i + 1) % 4][0] - q[a.i][0]) : null);
+        }
+      }
+    }
+    return;
+  }
+  if (!F || !F.box || !OC) {
+    x.fillStyle = '#b9bcc4'; x.font = `${15 * dpr}px system-ui, sans-serif`; x.textAlign = 'center';
+    x.fillText(W && (W.a.R || W.a.S) ? 'Không còn nét nào: giảm “Lọc sạch nền giấy” hoặc bỏ vết tẩy.' : 'Không thấy chữ ký hay con dấu trong ảnh này.', CW / 2, CH / 2);
+    return;
+  }
+  const b = F.box, LO = outLayout(OC.width, OC.height), tw = LO.W, th = LO.H;
+  const sc = Math.min((CW - 2 * m) / tw, (CH - 2 * m) / th, 8 * dpr * Math.max(1, OC.width / LO.dw)), ox = (CW - tw * sc) / 2, oy = (CH - th * sc) / 2;
+  bgPaint(x, ox, oy, tw * sc, th * sc);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(OC, ox + LO.dx * sc, oy + LO.dy * sc, LO.dw * sc, LO.dh * sc);
+  x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 1; x.strokeRect(ox - 0.5, oy - 0.5, tw * sc + 1, th * sc + 1);
+  T = { kind: 'out', ox: ox + LO.dx * sc, oy: oy + LO.dy * sc, sc: LO.dw * sc / OC.width, scy: LO.dh * sc / OC.height, x0: b.x0, y0: b.y0 };
+  if (performance.now() < S.gridUntil) {   // lưới căn thẳng khi đang xoay nhẹ
+    x.save(); x.beginPath(); x.rect(ox, oy, tw * sc, th * sc); x.clip(); x.strokeStyle = 'rgba(0,150,255,.55)'; x.lineWidth = 1 * dpr; x.beginPath();
+    const st = Math.max(tw, th) * sc / 12;
+    for (let gx = ox + (tw * sc / 2) % st; gx < ox + tw * sc; gx += st) { x.moveTo(gx, oy); x.lineTo(gx, oy + th * sc); }
+    for (let gy = oy + (th * sc / 2) % st; gy < oy + th * sc; gy += st) { x.moveTo(ox, gy); x.lineTo(ox + tw * sc, gy); }
+    x.stroke(); x.restore(); clearTimeout(S.gridT); S.gridT = setTimeout(draw, S.gridUntil - performance.now() + 20);
+  }
+  if (S.erase && hover) {
+    x.beginPath(); x.arc(hover[0], hover[1], S.p.brush * dpr / 2, 0, Math.PI * 2);
+    x.lineWidth = 2 * dpr; x.strokeStyle = '#fff'; x.stroke(); x.lineWidth = 1 * dpr; x.strokeStyle = '#000'; x.stroke();
+  }
+}
+function updateInfo() {
+  let t = '';
+  if (S.src && W) {
+    if (S.view === 'src') t = `Ảnh gốc ${S.src.width} × ${S.src.height} px` + (S.roiMode ? (S.quad ? ' · kéo 4 góc hoặc nút giữa cạnh theo mép giấy (thả cạnh ra sẽ tự hít vào mép giấy) · lăn chuột, chụm 2 ngón hoặc bấm ＋ để phóng to cho sát mép, kéo chỗ trống để dời ảnh · khoanh lại từ đầu: bấm “Bỏ chọn vùng”' : ' · kéo chuột để khoanh vùng có chữ ký, con dấu') : ' · lăn chuột hoặc chụm 2 ngón để phóng to, kéo để dời ảnh');
+    else if (F && F.box) {
+      const bw = F.box.x1 - F.box.x0 + 1, bh = F.box.y1 - F.box.y0 + 1, LO = outLayout(bw, bh);
+      t = `Ảnh xuất: ${LO.W} × ${LO.H} px · ${S.fmt === 'png' ? 'PNG nền trong suốt' : 'JPG nền trắng'}`;
+      if (S.scale === 1 && Math.max(bw, bh) < 700) t += ' · ảnh nhỏ: chọn cỡ “Gấp 2” để nét mượt hơn khi in';
+      if (S.scale === 'px' && Math.max(LO.dw / bw, LO.dh / bh) > 4) t += ' · phóng to hơn 4 lần so với ảnh chụp nên nét có thể hơi mềm';
+    }
+  }
+  $('info').textContent = t;
+}
+
+// ===================== lịch cập nhật =====================
+let need = 99, sched = false;
+function update(level) { need = Math.min(need, level); if (sched) return; sched = true; requestAnimationFrame(frame); setTimeout(frame, 60); }
+function frame() {
+  if (!sched) return; sched = false;
+  const lv = need; need = 99;
+  try {
+    if (S.src) {
+      if (lv <= 0) analyze();
+      if (lv <= 1) blurLayers();
+      if (lv <= 2) shapeLayers();
+      if (lv <= 3) composePreview();
+    }
+  } catch (e) { console.error(e); setStat('Lỗi khi xử lý ảnh: ' + e.message, 'err'); }
+  draw(); updateInfo(); syncUI(); if (S.pxLock) syncOut();
+}
+
+// ===================== giao diện =====================
+function setStat(t, cls) { const e = $('stat'); e.textContent = t; e.className = 'hint' + (cls ? ' ' + cls : ''); }
+function mkSlider(host, [key, label, min, max]) {
+  const d = document.createElement('div'); d.className = 'sl';
+  d.innerHTML = `<div class="lab"><span>${label}</span><span class="val"></span></div><input type="range" min="${min}" max="${max}" step="1" aria-label="${label}">`;
+  const inp = d.querySelector('input'), val = d.querySelector('.val');
+  const sync = () => { inp.value = S.p[key]; val.textContent = S.p[key]; d.classList.toggle('changed', S.p[key] !== DEF[key]); };
+  inp.addEventListener('input', () => { S.p[key] = +inp.value; sync(); onParam(key); });
+  d.querySelector('.lab').addEventListener('dblclick', () => { S.p[key] = DEF[key]; sync(); onParam(key); });
+  d.querySelector('.lab').title = 'Nhấp đúp để đặt lại';
+  host.appendChild(d); sliders[key] = sync; sync();
+}
+function onParam(k) {
+  if (!S.src) return;
+  if (k === 'smooth') update(1); else if (k === 'clean' || k === 'bold' || k === 'speck') update(2); else if (k === 'pad') { draw(); updateInfo(); } else if (k === 'brush') draw();
+}
+function mkSwatches(host, presets, L) {
+  host.innerHTML = '';
+  for (const [name, val] of presets) {
+    const b = document.createElement('button'); b.dataset.val = val;
+    b.innerHTML = `<i></i>${name}`; host.appendChild(b);
+    b.addEventListener('click', () => { if (L === 'R') S.colR = val; else S.colS = val; update(3); });
+  }
+  const lab = document.createElement('label'); lab.innerHTML = `<input type="color" value="${L === 'R' ? '#d01f1f' : '#2040b0'}" aria-label="Chọn màu khác">Màu khác`;
+  host.appendChild(lab);
+  lab.querySelector('input').addEventListener('input', e => { if (L === 'R') S.colR = e.target.value; else S.colS = e.target.value; update(3); });
+}
+function syncSwatches(host, L) {
+  const cur = L === 'R' ? S.colR : S.colS, K = W && W.K[L];
+  let matched = false;
+  host.querySelectorAll('button').forEach(b => {
+    const v = b.dataset.val, on = v === cur; matched = matched || on; b.classList.toggle('on', on);
+    b.querySelector('i').style.background = v === 'orig' ? (K ? rgb2hex(vivid(K)) : 'linear-gradient(135deg,#999,#ddd)') : v;
+  });
+  host.querySelector('label').classList.toggle('on', !matched);
+}
+function syncUI() {
+  const has = !!W, hasR = has && !!W.a.R, hasS = has && !!W.a.S;
+  $('keepXWrap').hidden = !(has && W.a.X);
+  for (const id of ['rotL', 'rotR', 'roiBtn', 'dlBtn', 'copyBtn', 'eraseBtn', 'vOut', 'vSrc']) $(id).disabled = !S.src;
+  const ok = !!(F && F.box);
+  $('dlBtn').disabled = $('copyBtn').disabled = !ok;
+  $('roiClr').hidden = !S.quad;
+  $('roiBtn').textContent = S.roiMode ? '✓ Xong chọn vùng' : '✂ Chọn vùng, nắn';
+  $('ang').disabled = $('angM').disabled = $('angP').disabled = !S.src;
+  $('roiBtn').classList.toggle('on', S.roiMode);
+  $('eraseBtn').classList.toggle('on', S.erase);
+  $('eraseUndo').disabled = !(W && W.undo.length);
+  $('eraseClr').disabled = !(W && W.undo.length);
+  $('vOut').classList.toggle('on', S.view === 'out'); $('vSrc').classList.toggle('on', S.view === 'src');
+  document.querySelectorAll('#modeChips button').forEach(b => {
+    b.classList.toggle('on', b.dataset.mode === S.mode);
+    b.disabled = !has || (b.dataset.mode !== 'both' && !(hasR && hasS)) || (b.dataset.mode === 'both' && !(hasR || hasS));
+  });
+  document.querySelectorAll('#bgChips button').forEach(b => b.classList.toggle('on', b.dataset.bg === S.bg));
+  $('secR').hidden = has && !hasR; $('secS').hidden = has && !hasS;
+  syncSwatches($('swR'), 'R'); syncSwatches($('swS'), 'S');
+  $('dlSep').hidden = !(hasR && hasS && S.mode === 'both');
+  stage.classList.toggle('brush', S.erase && S.view === 'out');
+  stage.classList.toggle('roi', S.roiMode && S.view === 'src' && !S.quad);
+  stage.classList.toggle('pan', S.view === 'src' && !(S.roiMode && !S.quad));
+  stage.classList.toggle('grab', (S.erase && S.view === 'out') || S.view === 'src');
+}
+
+// ===================== chọn vùng, tẩy =====================
+function canvasPt(e) { const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; return [(e.clientX - r.left) * dpr, (e.clientY - r.top) * dpr]; }
+function srcPt(p) { return [Math.max(0, Math.min(S.src.width, (p[0] - T.ox) / T.sc)), Math.max(0, Math.min(S.src.height, (p[1] - T.oy) / T.sc))]; }
+function workPt(p) { return [T.x0 + (p[0] - T.ox) / T.sc, T.y0 + (p[1] - T.oy) / (T.scy || T.sc)]; }
+const rectQ = r => [[r.x, r.y], [r.x + r.w, r.y], [r.x + r.w, r.y + r.h], [r.x, r.y + r.h]];
+let qDrag = null;
+function normRect(a, b) { return { x: Math.min(a[0], b[0]), y: Math.min(a[1], b[1]), w: Math.abs(a[0] - b[0]), h: Math.abs(a[1] - b[1]) }; }
+function paint(a, b) {
+  const dpr = devicePixelRatio || 1, rad = S.p.brush * dpr / 2 / T.sc, { w, h, E } = W;
+  const len = Math.hypot(b[0] - a[0], b[1] - a[1]), steps = Math.max(1, Math.ceil(len / Math.max(0.5, rad * 0.4)));
+  for (let s = 0; s <= steps; s++) {
+    const cx = a[0] + (b[0] - a[0]) * s / steps, cy = a[1] + (b[1] - a[1]) * s / steps;
+    const y0 = Math.max(0, Math.floor(cy - rad)), y1 = Math.min(h - 1, Math.ceil(cy + rad)), x0 = Math.max(0, Math.floor(cx - rad)), x1 = Math.min(w - 1, Math.ceil(cx + rad));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ((x - cx) ** 2 + (y - cy) ** 2 <= rad * rad) E[y * w + x] = 1;
+  }
+}
+let drag = null, pz = null, spaceDown = false;
+const tps = new Map();   // các ngón đang chạm
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch') tps.set(e.pointerId, canvasPt(e)); }, true);
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => tps.delete(e.pointerId), true);
+const panStart = p => ({ pan: p, c: [S.zv.cx, S.zv.cy] });
+cv.addEventListener('pointerdown', e => {
+  if (!S.src || !T || e.button > 1) return;
+  const p = canvasPt(e);
+  if (T.kind === 'src' && tps.size >= 2) {
+    if (drag === 'quad' && qDrag) S.quad = qDrag.q0; qDrag = null; roiDrag = null;
+    pz = QE.pinchStart([...tps.values()].slice(0, 2), T); drag = 'pinch'; draw();
+  }
+  else if (T.kind === 'src' && (e.button === 1 || spaceDown)) drag = panStart(p);
+  else if (T.kind === 'src' && S.roiMode) {
+    const dpr = devicePixelRatio || 1, tk = e.pointerType === 'touch' ? 1.5 : 1;
+    const h = S.quad && QE.hit(S.quad, c => [T.ox + c[0] * T.sc, T.oy + c[1] * T.sc], p, 24 * dpr * tk, 22 * dpr * tk);
+    if (h) { qDrag = { h, q0: S.quad.map(c => c.slice()), p0: [(p[0] - T.ox) / T.sc, (p[1] - T.oy) / T.sc] }; drag = 'quad'; }
+    else if (S.quad) drag = panStart(p);
+    else { const q = srcPt(p); roiDrag = { a: q, b: q }; drag = 'roi'; }
+  }
+  else if (T.kind === 'src') drag = panStart(p);
+  else if (T.kind === 'out' && S.erase && W) {
+    W.undo.push(W.E.slice()); if (W.undo.length > 15) W.undo.shift();
+    S.dragging = true; S.freeze = true; drag = { last: workPt(p) }; paint(drag.last, drag.last); update(2);
+  } else return;
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {} e.preventDefault();
+});
+cv.addEventListener('pointermove', e => {
+  const p = canvasPt(e); hover = p;
+  if (tps.has(e.pointerId)) tps.set(e.pointerId, p);
+  if (drag === 'pinch') { if (tps.size >= 2) { QE.pinchMove(pz, [...tps.values()].slice(0, 2), S.zv, T, QE.zmax(T, devicePixelRatio || 1), cv.width, vH()); draw(); } return; }
+  if (drag && drag.pan) { S.zv.cx = drag.c[0] - (p[0] - drag.pan[0]) / T.sc; S.zv.cy = drag.c[1] - (p[1] - drag.pan[1]) / T.sc; draw(); return; }
+  if (drag === 'roi') { roiDrag.b = srcPt(p); draw(); return; }
+  if (drag === 'quad') {
+    const ix = (p[0] - T.ox) / T.sc, iy = (p[1] - T.oy) / T.sc, a = qDrag.h;
+    if (a.kind === 'corner') S.quad[a.i] = [Math.max(0, Math.min(S.src.width, ix)), Math.max(0, Math.min(S.src.height, iy))];
+    else { const n = QE.normal(qDrag.q0, a.i); S.quad = QE.moveEdge(qDrag.q0, a.i, (ix - qDrag.p0[0]) * n[0] + (iy - qDrag.p0[1]) * n[1], S.src.width, S.src.height); }
+    draw(); return;
+  }
+  if (drag && drag.last) { const q = workPt(p); paint(drag.last, q); drag.last = q; update(2); return; }
+  if (S.erase && S.view === 'out') draw();
+});
+cv.addEventListener('pointerleave', () => { hover = null; if (S.erase) draw(); });
+const endDrag = () => {
+  if (drag === 'pinch' || (drag && drag.pan)) { /* chỉ đổi cách xem */ }
+  else if (drag === 'roi') {
+    const r = normRect(roiDrag.a, roiDrag.b); roiDrag = null;
+    if (r.w > 8 && r.h > 8) { S.quad = rectQ(r); update(0); } else draw();
+  } else if (drag === 'quad') {
+    const a = qDrag.h; qDrag = null;
+    if (a.kind === 'edge') { if (!S.qG) S.qG = QE.gray(S.src); const q2 = QE.snapEdge(S.quad, a.i, S.qG, S.src.width, S.src.height); if (q2) S.quad = q2; }
+    update(0);
+  } else if (drag) { S.dragging = false; S.freeze = false; update(2); }
+  drag = null;
+};
+cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
+const vH = () => cv.height - ZB * (devicePixelRatio || 1);   // chừa chỗ cho thanh phóng to ở đáy khung
+function zoomSrc(p, f) { if (!T || T.kind !== 'src') return; QE.zoomAt(S.zv, T, p, f, QE.zmax(T, devicePixelRatio || 1), cv.width, vH()); draw(); }
+cv.addEventListener('wheel', e => {
+  if (!T || T.kind !== 'src') return; e.preventDefault();
+  zoomSrc(canvasPt(e), Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0016)));
+}, { passive: false });
+cv.addEventListener('dblclick', e => {
+  if (!T || T.kind !== 'src') return;
+  const p = canvasPt(e), dpr = devicePixelRatio || 1;
+  if (S.roiMode && S.quad && QE.hit(S.quad, c => [T.ox + c[0] * T.sc, T.oy + c[1] * T.sc], p, 24 * dpr, 22 * dpr)) return;
+  if (S.zv.z > 1.05) { S.zv = null; draw(); } else zoomSrc(p, 3 / S.zv.z);
+});
+const ctr = () => [cv.width / 2, vH() / 2];
+$('zIn').addEventListener('click', () => zoomSrc(ctr(), 1.6));
+$('zOut').addEventListener('click', () => zoomSrc(ctr(), 1 / 1.6));
+$('zFit').addEventListener('click', () => { S.zv = null; draw(); });
+const typing = e => /INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName);
+addEventListener('keydown', e => {
+  if (S.view !== 'src' || !S.src || typing(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.code === 'Space') { spaceDown = true; e.preventDefault(); }
+  else if (e.key === '+' || e.key === '=') zoomSrc(ctr(), 1.6);
+  else if (e.key === '-' || e.key === '_') zoomSrc(ctr(), 1 / 1.6);
+  else if (e.key === '0') { S.zv = null; draw(); }
+});
+addEventListener('keyup', e => { if (e.code === 'Space') spaceDown = false; });
+
+// ===================== lưu =====================
+function outName(which) { return `${S.name}_${which === 'sig' ? 'chu_ky' : which === 'stamp' ? 'con_dau' : 'tach_nen'}.${S.fmt === 'jpg' ? 'jpg' : 'png'}`; }
+async function download(which) {
+  const c = makeOutput(which); if (!c) return;
+  const b = await new Promise(r => c.toBlob(r, S.fmt === 'jpg' ? 'image/jpeg' : 'image/png', 0.95));
+  const how = MOBI.save(b, outName(which));
+  saveHint(`${how === 'sheet' ? 'Ảnh đã sẵn sàng:' : 'Đã lưu'} ${outName(which)} (${c.width} × ${c.height} px).`, 'ok');
+}
+async function copyOut() {
+  try {
+    const c = makeOutput('all', 'png'); if (!c) return;
+    const blob = new Promise(r => c.toBlob(r, 'image/png'));
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+    saveHint('Đã chép ảnh nền trong suốt. Dán (Ctrl+V) vào Word, Excel, Zalo…', 'ok');
+  } catch (e) { console.warn('Chép ảnh lỗi', e); saveHint('Trình duyệt không cho chép ảnh ở đây. Hãy dùng nút “Tải ảnh”.', 'err'); }
+}
+function saveHint(t, cls) { const e = $('saveHint'); e.textContent = t; e.className = 'hint' + (cls ? ' ' + cls : ''); }
+
+// ===================== gắn sự kiện =====================
+for (const [g, list] of Object.entries(SLIDERS)) list.forEach(s => mkSlider($('g_' + g), s));
+mkSwatches($('swR'), RED_PRESETS, 'R'); mkSwatches($('swS'), SIG_PRESETS, 'S');
+$('drop').addEventListener('click', () => $('file').click());
+$('drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', e => { loadFile(e.target.files[0]); e.target.value = ''; });
+for (const t of [$('drop'), stage]) {
+  t.addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+  t.addEventListener('dragleave', () => $('drop').classList.remove('over'));
+  t.addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); loadFile(e.dataTransfer.files[0]); });
+}
+document.addEventListener('paste', e => { for (const it of e.clipboardData.items) if (it.type.startsWith('image/')) { loadFile(it.getAsFile()); break; } });
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && W && W.undo.length && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('eraseUndo').click(); }
+  if (e.key === 'Escape' && (S.roiMode || S.erase)) { S.roiMode = false; S.erase = false; if (S.view === 'src') S.view = 'out'; update(4); }
+});
+$('rotL').addEventListener('click', () => { S.rot--; S.quad = null; buildSrc(); update(0); });
+$('rotR').addEventListener('click', () => { S.rot++; S.quad = null; buildSrc(); update(0); });
+$('roiBtn').addEventListener('click', () => { S.roiMode = !S.roiMode; S.erase = false; S.view = S.roiMode ? 'src' : 'out'; if (S.roiMode) S.zv = null; update(4); });
+$('roiClr').addEventListener('click', () => { S.quad = null; if (!S.roiMode) S.view = 'out'; update(0); });
+document.querySelectorAll('#modeChips button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.mode; update(2); }));
+$('keepX').addEventListener('change', e => { S.keepX = e.target.checked; if (S.src) update(2); });
+document.querySelectorAll('#bgChips button').forEach(b => b.addEventListener('click', () => { S.bg = b.dataset.bg; if (S.view === 'src') S.view = 'out'; update(4); }));
+$('resetShape').addEventListener('click', () => { for (const k of ['clean', 'bold', 'smooth', 'speck']) { S.p[k] = DEF[k]; sliders[k](); } if (S.src) update(1); });
+$('eraseBtn').addEventListener('click', () => { S.erase = !S.erase; S.roiMode = false; S.view = 'out'; update(4); });
+$('eraseUndo').addEventListener('click', () => { if (W && W.undo.length) { W.E = W.undo.pop(); update(2); } });
+$('eraseClr').addEventListener('click', () => { if (W && W.undo.length) { W.undo.push(W.E.slice()); W.E = new Uint8Array(W.n); update(2); } });
+$('vOut').addEventListener('click', () => { S.view = 'out'; S.roiMode = false; update(4); });
+$('vSrc').addEventListener('click', () => { S.view = 'src'; S.erase = false; update(4); });
+// xoay nhẹ
+let angT = 0;
+function setAng(v, now) {
+  S.ang = Math.round(Math.max(-45, Math.min(45, v)) * 10) / 10; $('ang').value = S.ang;
+  $('angVal').textContent = (S.ang > 0 ? '+' : '') + String(S.ang).replace('.', ',') + '°'; $('angBox').classList.toggle('changed', S.ang !== 0);
+  if (!S.src) return; S.gridUntil = performance.now() + 2500; if (S.view === 'src' && !S.roiMode) S.view = 'out';
+  clearTimeout(angT); angT = setTimeout(() => update(0), now ? 0 : 120);
+}
+$('ang').addEventListener('input', e => setAng(+e.target.value));
+$('angBox').querySelector('.lab').addEventListener('dblclick', () => setAng(0, true));
+for (const [id, dv] of [['angM', -0.1], ['angP', 0.1]]) {
+  let rep = 0, t0 = 0; const b = $(id), stop = () => { clearInterval(rep); clearTimeout(t0); };
+  b.addEventListener('pointerdown', () => { setAng(S.ang + dv); t0 = setTimeout(() => { rep = setInterval(() => setAng(S.ang + dv), 70); }, 400); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, stop);
+  b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setAng(S.ang + dv); } });
+}
+// cỡ ảnh xuất theo pixel, nhớ cho lần sau
+function saveOut() { try { localStorage.setItem('kyso-out', JSON.stringify({ scale: S.scale, pxW: S.pxW, pxH: S.pxH, pxLock: S.pxLock, pxFit: S.pxFit })); } catch (e) {} }
+function syncOut() {
+  $('scaleSel').value = String(S.scale); $('pxBox').hidden = S.scale !== 'px';
+  $('pxW').value = S.pxW; $('pxLock').checked = S.pxLock; $('pxFit').value = S.pxFit; $('pxFit').disabled = S.pxLock;
+  if (S.pxLock && F && F.box) { const LO = outLayout(F.box.x1 - F.box.x0 + 1, F.box.y1 - F.box.y0 + 1); $('pxH').value = LO.H; } else $('pxH').value = S.pxH;
+  $('pxH').disabled = S.pxLock;
+  document.querySelectorAll('#pxPre button').forEach(b => b.classList.toggle('on', !S.pxLock && b.dataset.s === `${S.pxW}x${S.pxH}`));
+}
+function outChanged() { saveOut(); syncOut(); draw(); updateInfo(); }
+try { const o = JSON.parse(localStorage.getItem('kyso-out') || 'null'); if (o) { S.scale = o.scale === 'px' ? 'px' : [1, 2, 3].includes(o.scale) ? o.scale : 1; S.pxW = +o.pxW || 400; S.pxH = +o.pxH || 400; S.pxLock = !!o.pxLock; S.pxFit = o.pxFit === 'stretch' ? 'stretch' : 'contain'; } } catch (e) {}
+const pxNum = v => Math.max(16, Math.min(8000, Math.round(+v || 0)));
+$('scaleSel').addEventListener('change', e => { S.scale = e.target.value === 'px' ? 'px' : +e.target.value; outChanged(); });
+$('pxW').addEventListener('change', e => { S.pxW = pxNum(e.target.value); outChanged(); });
+$('pxH').addEventListener('change', e => { S.pxH = pxNum(e.target.value); outChanged(); });
+$('pxW').addEventListener('input', e => { if (+e.target.value >= 16) { S.pxW = pxNum(e.target.value); draw(); updateInfo(); } });
+$('pxH').addEventListener('input', e => { if (+e.target.value >= 16) { S.pxH = pxNum(e.target.value); draw(); updateInfo(); } });
+$('pxLock').addEventListener('change', e => { S.pxLock = e.target.checked; outChanged(); });
+$('pxFit').addEventListener('change', e => { S.pxFit = e.target.value; outChanged(); });
+document.querySelectorAll('#pxPre button').forEach(b => b.addEventListener('click', () => { const [w, h] = b.dataset.s.split('x').map(Number); S.pxW = w; S.pxH = h; S.pxLock = false; outChanged(); }));
+syncOut();
+$('fmtSel').addEventListener('change', e => { S.fmt = e.target.value; updateInfo(); });
+$('dlBtn').addEventListener('click', () => download('all'));
+$('dlSig').addEventListener('click', () => download('sig'));
+$('dlStamp').addEventListener('click', () => download('stamp'));
+$('copyBtn').addEventListener('click', copyOut);
+new ResizeObserver(() => draw()).observe(stage);
+syncUI();
+</script>
+</body>
+</html>
