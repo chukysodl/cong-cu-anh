@@ -130,7 +130,49 @@ async function portraitZip(items, dimensions) {
   return new Blob([...parts,...directory,tail],{type:'application/zip'});
 }
 
-async function printPages(count, render) {
+// Each A4 page uses the same 300 dpi JPEG as the print view. Keep only
+// compressed blobs between pages. All PDF syntax is ASCII, separate from pixels.
+async function a4Pdf(count, render) {
+  const parts=[], offsets=[0];
+  let length=0;
+  function append(part){
+    parts.push(part);
+    length+=typeof part==='string'?part.length:part.size;
+  }
+  function object(id,dict,stream){
+    offsets[id]=length;
+    append(id+' 0 obj\n<< '+dict);
+    if(stream){
+      append(' /Length '+(stream.size??stream.length)+' >>\nstream\n');
+      append(stream);
+      append('\nendstream');
+    }else append(' >>');
+    append('\nendobj\n');
+  }
+  const width=(210*72/25.4).toFixed(4), height=(297*72/25.4).toFixed(4);
+  append('%PDF-1.4\n%');
+  append(new Blob([new Uint8Array([226,227,207,211,10])]));
+  object(1,'/Type /Catalog /Pages 2 0 R');
+  const kids=Array.from({length:count},(_,i)=>(3+i*3)+' 0 R');
+  object(2,'/Type /Pages /Count '+count+' /Kids ['+kids.join(' ')+']');
+  for(let i=0;i<count;i++){
+    const id=3+i*3;
+    const c=render(i);
+    const jpg=await jpegWithDpi(c,300);
+    object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+width+' '+height+'] '+
+      '/Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R');
+    object(id+1,'/Type /XObject /Subtype /Image /Width '+c.width+' /Height '+c.height+
+      ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode',jpg);
+    object(id+2,'','q '+width+' 0 0 '+height+' 0 0 cm /Im Do Q');
+  }
+  const xref=length;
+  append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
+  for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
+  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  return new Blob(parts,{type:'application/pdf'});
+}
+
+async function printPages(count, render, cancelled) {
   const container=document.getElementById('printing');
   const clear=()=>{
     for(const img of container.children)URL.revokeObjectURL(img.src);
@@ -144,6 +186,7 @@ async function printPages(count, render) {
       container.append(image);
       await image.decode();
     }
+    if(cancelled()){clear();return;}
     window.addEventListener('afterprint',clear,{once:true});
     window.print();
   }catch(error){clear();throw error;}

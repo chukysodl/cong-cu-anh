@@ -34,6 +34,7 @@ function setMode() {
   $('ai').hidden=$('promptBox').hidden=!ai;
   $('preview').hidden=$('photos').hidden=$('demo').hidden=ai;
   $('templates').hidden=$('settings').hidden=mode!=='mau';
+  $('loadError').hidden=true;
   if(ai)updatePrompt();
   else setLayout(type);
   window.scrollTo(0,0);
@@ -45,8 +46,9 @@ function setLayout(key) {
   document.querySelectorAll('[data-layout]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.layout===type));
   $('files').multiple=batch()||type==='paper';
   $('portraitBox').hidden=!batch();
+  $('pdf').hidden=!batch()&&type!=='paper';
   $('captionBox').hidden=batch()||type!=='paper';
-  $('hint').textContent=batch()?'ZIP gồm một JPG mỗi người. Tải PNG/JPG cho trang đang xem. In tất cả ở tỷ lệ 100%.':
+  $('hint').textContent=batch()?'ZIP gồm một JPG mỗi người. PNG/JPG chỉ tải trang đang xem. PDF gồm tất cả các trang, in ở tỷ lệ 100%.':
     type==='paper'?'Chọn tối đa 4 ảnh. Kéo để căn ảnh, chọn từng ảnh để thêm chú thích. In ở tỷ lệ 100%.':
     'Kéo ảnh trong khung để căn chỉnh. Tệp tải về giữ kích thước gốc của mẫu.';
   refresh();
@@ -123,6 +125,8 @@ function loadFiles(files) {
   const target=mode, multiple=$('files').multiple;
   task(async()=>{
     const firstNew=albums[target].length;
+    const previousSelection=selection[target];
+    $('loadError').hidden=true;
     let failed=0, added=0;
     for(const file of files){
       if(multiple ? albums[target].length>=limits[target] : added)break;
@@ -131,7 +135,21 @@ function loadFiles(files) {
         const item=await readPhoto(file,target==='lo'?1200:3600);
         insert(item,target,multiple);
         added++;
-      }catch{failed++;}
+      }catch{
+        failed++;
+        // Dropping a broken file would shift every subsequent name by one.
+        // Keep earlier imports and the user's list intact for a clean retry.
+        if(target==='lo'){
+          albums.lo.splice(firstNew);
+          selection.lo=previousSelection;
+          $('loadError').textContent='Không đọc được “'+file.name+'” (tệp thứ '+(added+1)+
+            '). Chưa thêm đợt này để tránh lệch tên. Hãy sửa tệp rồi chọn lại cả đợt.';
+          $('loadError').hidden=!batch();
+          notify('Không đọc được ảnh thứ '+(added+1)+'. Chưa thêm đợt này.');
+          if(batch())refresh();
+          return;
+        }
+      }
     }
     if(multiple && added)selection[target]=firstNew;
     if(mode===target)refresh();
@@ -149,6 +167,7 @@ for(const event of ['dragover','drop'])$('drop').addEventListener(event,e=>{
 
 $('demo').onclick=()=>{
   if(album().length&&!confirm('Thay danh sách ảnh đang chỉnh bằng ảnh mẫu?'))return;
+  $('loadError').hidden=true;
   albums[mode]=batch()?demoPortraits():(samples??=demoPhotos()).map(item=>({...item}));
   selection[mode]=!batch()&&type==='card'?1:0;
   if(batch())$('names').value='Nguyễn Hồng Hà\nĐỗ Minh Khôi\nVũ Ánh Nguyệt\nLê Bảo An';
@@ -158,6 +177,7 @@ $('demo').onclick=()=>{
 
 $('clear').onclick=()=>{
   if(!confirm('Xóa tất cả ảnh trong danh sách này?'))return;
+  $('loadError').hidden=true;
   albums[mode]=[];
   selection[mode]=0;
   if(batch())$('names').value='';
@@ -252,9 +272,15 @@ function sheet() {
   const pages=Math.max(1,Math.ceil(people.length*copies/capacity));
   return {w:px(w),h:px(h),items,labels,capacity,copies,pages,margin,people,names};
 }
+function drawName(g,name,x,y,width) {
+  return lettering(g,name,[x,y,width,px(6)],{size:31,color:'#132948',center:true,lines:2});
+}
+
 function drawSheet(target,plan,number) {
   const {w,h,items,labels,capacity,copies,margin,people}=plan;
-  target.width=2480;target.height=3508;
+  if(target.width!==2480 || target.height!==3508){
+    target.width=2480;target.height=3508;
+  }
   const g=target.getContext('2d');
   g.imageSmoothingQuality='high';
   rect(g,'white',0,0,target.width,target.height);
@@ -267,7 +293,7 @@ function drawSheet(target,plan,number) {
     hits.push(cover(g,person,x,y,w,h));
     g.strokeStyle='#bdc6d2';
     g.strokeRect(x-.5,y-.5,w+1,h+1);
-    if(labels && lettering(g,person.label,[x,y+h+3,w,px(6)],{size:31,color:'#132948',center:true,lines:2}))errors.push('Tên ảnh '+(i+1));
+    if(labels && drawName(g,person.label,x,y+h+3,w))errors.push('Tên ảnh '+(i+1));
   });
   return {regions:hits,errors:[...new Set(errors)]};
 }
@@ -332,7 +358,7 @@ function draw(){
   regions=result.regions;
   $('warning').textContent=result.errors.length?'Chữ tràn khung. Hãy rút gọn '+result.errors.join(', ').toLowerCase()+'.':'';
   $('dims').textContent=canvas.width+' × '+canvas.height+' px'+(plan||type==='paper'?' • 300 dpi':'');
-  for(const key of ['png','jpg','zip','print'])$(key).disabled=!list.length;
+  for(const key of ['png','jpg','zip','pdf','print'])$(key).disabled=!list.length;
 }
 
 for(const id of ['size','copies','labels'])$(id).onchange=()=>selectPhoto(selection.lo);
@@ -345,28 +371,61 @@ function goPage(direction) {
 $('prev').onclick=()=>goPage(-1);
 $('next').onclick=()=>goPage(1);
 
-for(const format of ['png','jpg','print','zip'])$(format).onclick=()=>task(async()=>{
+// Test one name per person, without rasterizing every page twice.
+function confirmOtherPages(plan) {
+  if(!plan?.labels || plan.pages===1)return true;
+  const probe=surface(1,1).getContext('2d');
+  for(const [i,item] of plan.people.entries()){
+    const first=Math.floor(i*plan.copies/plan.capacity);
+    const last=Math.floor(((i+1)*plan.copies-1)/plan.capacity);
+    if(first<=page && page<=last)continue;
+    if(drawName(probe,item.label,0,0,plan.w)){
+      return confirm('Tên ảnh '+(i+1)+' tràn khung ở trang '+(first+1)+'. Vẫn tiếp tục?');
+    }
+  }
+  return true;
+}
+
+async function exportPages(format,plan) {
+  if(!confirmOtherPages(plan))return;
+  const count=plan?.pages||1;
+  const temp=surface(1,1);
+  let cancelled=false;
+  $('cancel').onclick=()=>cancelled=true;
+  $('progressBox').hidden=false;
+  $('progress').max=count;
+  const render=i=>{
+    if(cancelled)throw new DOMException('Đã dừng','AbortError');
+    $('progress').value=i+1;
+    $('progressText').textContent='Đang tạo trang '+(i+1)+' / '+count;
+    if(!plan)return canvas;
+    drawSheet(temp,plan,i);
+    return temp;
+  };
+  try{
+    if(format==='pdf'){
+      const blob=await a4Pdf(count,render);
+      if(!cancelled)download(blob,plan?'Anh-the-A4.pdf':'Phu-luc-A4.pdf');
+    }else await printPages(count,render,()=>cancelled);
+  }catch(error){
+    if(!cancelled)throw error;
+  }finally{
+    temp.width=0;
+    $('progressBox').hidden=true;
+    $('cancel').onclick=null;
+    if(cancelled)notify('Đã dừng. Danh sách ảnh vẫn được giữ.');
+  }
+}
+
+for(const format of ['png','jpg','print','pdf','zip'])$(format).onclick=()=>task(async()=>{
   draw();
   const plan=batch()?sheet():null;
   const name=plan?'Anh-the-A4-trang-'+(page+1):{poster:'Thong-bao',card:'Thiep',paper:'Phu-luc-A4'}[type];
   if(format!=='zip' && $('warning').textContent && !confirm('Có chữ bị tràn. Vẫn tiếp tục?'))return;
   if(format==='zip'){
     download(await portraitZip(plan.people,plan),'Anh-the.zip');
-  }else if(format==='print'){
-    const temp=surface(1,1);
-    if(plan?.labels&&plan.pages>1){
-      for(let i=0;i<plan.pages;i++){
-        if(i!==page && drawSheet(temp,plan,i).errors.length){
-          if(!confirm('Có tên tràn khung ở trang '+(i+1)+'. Vẫn in tất cả?'))return;
-          break;
-        }
-      }
-    }
-    await printPages(plan?.pages||1,i=>{
-      if(!plan)return canvas;
-      drawSheet(temp,plan,i);
-      return temp;
-    });
+  }else if(format==='print'||format==='pdf'){
+    await exportPages(format,plan);
   }else{
     const blob=format==='jpg'?await jpegWithDpi(canvas,300):await png300(canvas);
     download(blob,name+'.'+format);

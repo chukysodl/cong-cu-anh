@@ -96,6 +96,7 @@ async function run(browser) {
   await by('caption').fill('Học sinh lớp 4A • Đỗ Hà');
   await save('png','appendix.png',2480,3508);
   await save('jpg','appendix.jpg',2480,3508);
+  await save('pdf','appendix.pdf');
   await p.locator('a[href="#ai"]').click();
   await by('topic').fill('Cổng trường buổi sáng');
   await by('ratio').selectOption('1:1');
@@ -140,8 +141,40 @@ async function run(browser) {
   await by('remove').click();
   assert.equal((await by('names').inputValue()).split('\n').length,4);
   await by('clear').click();
-  await upload('files',{name:'broken.jpg',mimeType:'image/jpeg',buffer:Buffer.from('test')});
+  const broken={name:'broken.jpg',mimeType:'image/jpeg',buffer:Buffer.from('test')};
+  await upload('files',broken);
   assert.match(await by('status').innerText(),/Không đọc/);
+  await upload('files',tall);
+  await by('names').fill('Hà\nMai\nMinh\nĐức');
+  await upload('files',[tall,broken,tall]);
+  assert.match(await by('loadError').innerText(),/broken.jpg/);
+  assert.equal(await p.locator('#strip button').count(),1);
+  assert.equal(await by('names').inputValue(),'Hà\nMai\nMinh\nĐức');
+  await upload('files',[tall,tall,tall]);
+  assert.equal(await p.locator('#strip button').count(),4);
+  assert(await by('loadError').isHidden());
+  await by('clear').click();
+  // 60 distinct colour codes, 12 copies each, 16 portraits per A4 sheet.
+  p.setDefaultTimeout(120000);
+  const batch=[];
+  for(let i=0;i<60;i++){
+    const color=[30+50*(i%5),30+60*(Math.floor(i/5)%4),30+90*Math.floor(i/20)];
+    batch.push(await fixture('Học sinh '+(i+1)+'.png',400,600,'rgb('+color.join(',')+')'));
+  }
+  await upload('files',[...batch,batch[0]]);
+  assert.match(await by('status').innerText(),/Bỏ qua 1 ảnh/);
+  assert.equal(await p.locator('#strip button').count(),60);
+  await by('names').fill(batch.map(f=>f.name.slice(0,-4)).join('\n'));
+  assert.equal(await by('page').innerText(),'Trang 1 / 45');
+  await save('zip','class.zip');
+  await by('pdf').click();
+  await by('cancel').click();
+  await by('progressBox').waitFor({state:'hidden'});
+  assert.equal(await p.locator('#strip button').count(),60);
+  await save('pdf','class.pdf');
+  await by('progressBox').waitFor({state:'hidden'});
+  await by('clear').click();
+  p.setDefaultTimeout(6500);
   await p.setViewportSize({width:375,height:812});
   await p.goto(local('index.html'));
   await fits(); await shot('phone-home');

@@ -52,6 +52,7 @@
       <div id="photos">
         <div class="row"><h2 id="photoHeading">Ảnh của bạn</h2><button id="clear" class="link">Xóa hết</button></div>
         <label class="pick" id="drop"><span id="pickLabel">Chọn ảnh</span><input type="file" id="files" accept="image/*"></label>
+        <p id="loadError" role="alert" hidden></p>
         <div id="strip"></div>
         <div id="adjust">
           <div class="row"><span id="fileName"></span><button id="remove" class="link">Bỏ ảnh</button></div>
@@ -84,7 +85,7 @@
       <button class="primary" id="start">+ Chọn ảnh từ thiết bị</button>
       <div class="actions" id="exports">
         <button class="primary" id="png">Tải PNG</button><button id="jpg">Tải JPG</button>
-        <button class="primary" id="zip">Tải ảnh thẻ ZIP</button><button id="print">In A4</button>
+        <button class="primary" id="zip">Tải ảnh thẻ ZIP</button><button id="pdf">Tải PDF A4</button><button id="print">In A4</button>
       </div>
       <p id="hint"></p>
     </section>
@@ -99,6 +100,11 @@
     </section>
   </div>
 </main>
+<div id="progressBox" hidden>
+  <span id="progressText" role="status"></span>
+  <progress id="progress"></progress>
+  <button id="cancel">Dừng</button>
+</div>
 <aside id="status" role="status"></aside>
 <div id="printing"></div>
 <script src="art.js"></script>

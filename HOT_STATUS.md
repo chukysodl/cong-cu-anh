@@ -27,6 +27,14 @@ git diff --cached --check
 - Mỗi trình duyệt xuất 7 ảnh và 1 ZIP gồm 5 JPG 472 × 709. Đã giải mã, đo kích thước, kiểm thông tin 300 dpi, tên tiếng Việt trùng nhau và ký tự cấm, CRC ZIP. Đo đường kính ngang và dọc của hình tròn thử trên ảnh xuất để phát hiện méo. Bản in thử 60 ảnh 4 × 6 cm gồm 4 trang PDF khổ A4, mỗi trang có ảnh.
 - Mở lại cả bốn đường dẫn cũ, kiểm tra tiêu đề và ô nhập ảnh. Chức năng cũ có yêu cầu tải MediaPipe khi mở, mạng đã bị ngắt. Chưa kiểm thử sâu các mô hình AI cũ. Kiểm tra khoảng trắng Git đạt.
 
+## Bổ sung sau mốc 8119085
+
+Đã đối chiếu nhánh trên GitHub với `8119085362b921697d6211fce17283f165d949e4` trước khi sửa. Mã cây của bản kiểm thử cục bộ trùng cây GitHub. Lịch sử cục bộ khởi tạo từ ZIP nên SHA commit trên máy có thể khác. Khi tiếp tục, lấy nhánh từ GitHub.
+
+- **IMG-01 và IMG-03** có nút **Tải PDF A4**. Phụ lục xuất một trang, ảnh thẻ xuất mọi trang theo đúng thứ tự. Mỗi trang được ghi thành một ảnh JPEG 2480 × 3508 trong PDF, giữ dấu Việt và màu như bản xem trước. Chữ nằm trong ảnh nên không chọn để sao chép được. Khi in chọn A4, tỷ lệ 100%. Với lô lớn nên tải PDF trước vì trình duyệt có thể dùng nhiều bộ nhớ khi mở bản in trực tiếp.
+- Giảm số lần dựng trang để kiểm tra tên quá dài. Thêm tiến độ và nút dừng khi chuẩn bị PDF hoặc bản in. Nếu một tệp ảnh thẻ không đọc được, chỉ hủy đợt nhập mới, hiển thị tên tệp lỗi, giữ nguyên các ảnh đã nhập và danh sách tên trước đó.
+- Chạy lại các lệnh kiểm thử ở trên. Thử chọn 61 tệp với giới hạn 60, dừng rồi xuất lại, tệp lỗi ở giữa một đợt nhập và nhập lại sau khi sửa. Kiểm tra ZIP 60 JPG bằng CRC, tên, kích thước, DPI và màu của từng tệp. Thử 60 ảnh giả lập 400 × 600 khác màu, mỗi ảnh 12 bản 4 × 6 cm có tên. Mở PDF 45 trang và đối chiếu cả 720 vị trí theo mã màu. Kiểm tra kích thước A4, độ phân giải ảnh, mở PDF không cần sửa cấu trúc. Đã xem trang cuối và phụ lục qua Poppler.
+
 ## Còn cần thử
 
-Thử trên iPhone/Safari và Android thật, quyền clipboard hệ điều hành, lô tối đa trên máy ít RAM và in giấy ở 100% để đo mép cắt. Chưa dùng dữ liệu cá nhân. Nếu tiếp tục, đối chiếu HEAD của nhánh với lịch sử trước khi sửa. Chỉ cân nhắc tích hợp sinh ảnh trực tiếp sau khi có mô hình hoặc dịch vụ được cấu hình.
+Thử trên iPhone/Safari và Android thật, quyền clipboard hệ điều hành, lô 60 ảnh chụp độ phân giải cao trên điện thoại ít RAM và in giấy ở 100% để đo mép cắt. Chưa dùng dữ liệu cá nhân. Nếu tiếp tục, đối chiếu HEAD của nhánh với lịch sử trước khi sửa. Chỉ cân nhắc tích hợp sinh ảnh trực tiếp sau khi có mô hình hoặc dịch vụ được cấu hình.

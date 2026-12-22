@@ -31,7 +31,42 @@ def check_disk(file, box):
         assert width > 50 and abs(width - height) <= 3, (width, height)
 
 
+def assert_person(rgb, person):
+    expected = (30 + 50 * (person % 5), 30 + 60 * ((person // 5) % 4),
+                30 + 90 * (person // 20))
+    assert all(abs(a - b) <= 8 for a, b in zip(rgb, expected)), (person, rgb, expected)
+
+
+def verify_large_batch(folder):
+    with ZipFile(folder / "class.zip") as archive:
+        assert archive.testzip() is None
+        assert archive.namelist() == [f"Học sinh {i+1}.jpg" for i in range(60)]
+        for i, name in enumerate(archive.namelist()):
+            with Image.open(archive.open(name)) as im:
+                assert im.size == (472, 709)
+                assert im.info["dpi"] == (300, 300)
+                assert_person(im.getpixel((48, 48)), i)
+    for name, count in [("appendix.pdf", 1), ("class.pdf", 45)]:
+        with pymupdf.open(folder / name) as pdf:
+            assert not pdf.is_repaired
+            assert len(pdf) == count
+            for page in pdf:
+                assert abs(page.rect.width - 210 * 72 / 25.4) < 0.01
+                assert abs(page.rect.height - 297 * 72 / 25.4) < 0.01
+                images = page.get_images()
+                assert len(images) == 1 and images[0][2:4] == (2480, 3508)
+                if name == "class.pdf":
+                    pix = page.get_pixmap(dpi=72)
+                    for j in range(16):
+                        x = round((8 + 42 * (j % 4) + 5) * 72 / 25.4)
+                        y = round((8 + 68 * (j // 4) + 5) * 72 / 25.4)
+                        person = (page.number * 16 + j) // 12
+                        assert_person(pix.pixel(x, y), person)
+    print("PASS", folder.name, "A4 appendix, 60 portraits, 720 positions on 45 pages")
+
+
 def verify(folder):
+    verify_large_batch(folder)
     for name, size in [
         ("poster.png", (1920, 1080)),
         ("landscape.jpg", (1920, 1080)),
