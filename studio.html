@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; style-src 'self' 'unsafe-inline'">
+<title>Tạo ảnh theo mẫu · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+  <nav><a href="#mau">Theo mẫu</a><a href="#ai">Soạn yêu cầu AI</a><a href="#lo">Ảnh thẻ hàng loạt</a></nav>
+  <span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main class="editor">
+  <div class="row heading"><h1 id="heading">Tạo ảnh theo mẫu</h1><button id="demo">Dùng ảnh mẫu</button></div>
+  <div class="workspace">
+    <section class="panel" id="controls">
+      <div id="templates">
+        <h2>Bố cục</h2>
+        <div class="layouts">
+          <button data-layout="poster">Thông báo<small>16 : 9</small></button>
+          <button data-layout="card">Thiệp<small>1 : 1</small></button>
+          <button data-layout="paper">Phụ lục<small>A4</small></button>
+        </div>
+        <label>Đơn vị / Lời mở đầu<input id="kicker"></label>
+        <label>Tiêu đề<textarea id="title" rows="2"></textarea></label>
+        <label>Nội dung<textarea id="subtitle" rows="2"></textarea></label>
+        <div class="row colors"><b>Màu chính</b><div id="palette"></div><input type="color" id="color" aria-label="Màu tùy chọn"></div>
+      </div>
+      <div id="ai" hidden>
+        <h2>Tạo ảnh bằng AI</h2>
+        <p>Trang này chỉ soạn yêu cầu, chưa sinh ảnh trực tiếp. Dán yêu cầu vào công cụ AI bạn chọn và tải kết quả về.</p>
+        <label>Chủ đề và chi tiết<textarea id="topic" rows="3" placeholder="Ví dụ, sân trường rợp bóng phượng vào tháng Năm"></textarea></label>
+        <label>Phong cách<select id="style"><option>Ảnh chụp tự nhiên</option><option>Minh họa phẳng</option><option>Màu nước</option><option>Hoạt hình 3D</option><option>Tối giản</option></select></label>
+        <label>Tỷ lệ<select id="ratio"><option>16:9</option><option>1:1</option><option>3:4</option><option>9:16</option><option>A4 dọc</option></select></label>
+        <label class="pick">Chọn ảnh tham chiếu<input type="file" accept="image/*" id="ref"></label>
+        <div id="refBox" hidden><img alt="Ảnh tham chiếu" id="refView"><button id="removeRef">Bỏ ảnh</button>
+          <label>Điểm cần giữ lại<input id="refNote" value="Bố cục, màu sắc và ánh sáng"></label>
+          <p>Bản sao chỉ có chữ. Nếu muốn, hãy đính kèm ảnh riêng trong công cụ AI.</p>
+        </div>
+      </div>
+      <div id="batch" hidden>
+        <p>Giữ nguyên khuôn mặt, chỉ cắt và xếp ảnh. Cần tách nền? Mở <a href="tao_anh_the.html">Ảnh thẻ đơn</a>.</p>
+        <div class="pair"><label>Cỡ ảnh<select id="size"><option value="30">3 × 4 cm</option><option value="40">4 × 6 cm</option><option value="20">2 × 3 cm</option><option value="35">3,5 × 4,5 cm</option></select></label>
+        <label>Bản mỗi người<select id="copies"></select></label></div>
+        <label>Danh sách tên theo thứ tự ảnh<textarea rows="3" id="names" placeholder="Mỗi dòng một tên, dòng trống dùng tên tệp gốc"></textarea></label>
+        <span id="counts"></span>
+        <label class="check"><input id="labels" type="checkbox" checked>In tên bên dưới ảnh</label>
+      </div>
+      <div id="photos">
+        <div class="row"><h2 id="photoHeading">Ảnh của bạn</h2><button id="clear" class="link">Xóa hết</button></div>
+        <label class="pick" id="drop"><span id="pickLabel">Chọn ảnh</span><input type="file" id="files" accept="image/*"></label>
+        <div id="strip"></div>
+        <div id="adjust">
+          <div class="row"><span id="fileName"></span><button id="remove" class="link">Bỏ ảnh</button></div>
+          <div id="portraitBox" hidden>
+            <canvas id="portrait" aria-label="Ảnh thẻ đang chọn"></canvas>
+            <label>Tên trên ảnh và tệp JPG<input id="person" autocomplete="off"></label>
+            <div class="pair">
+              <button id="earlier">← Đổi ảnh về trước</button>
+              <button id="later">Đổi ảnh ra sau →</button>
+            </div>
+            <p>Đổi vị trí ảnh sẽ giữ nguyên thứ tự danh sách tên.</p>
+          </div>
+          <label id="captionBox">Chú thích<input id="caption"></label>
+          <div class="row"><b>Căn vùng cắt</b><button id="center" class="link">Đặt lại</button></div>
+          <label class="slider">Phóng to<input id="zoom" type="range" min="100" max="300"></label>
+          <label class="slider">Ngang<input id="x" type="range" min="0" max="100"></label>
+          <label class="slider">Dọc<input id="y" type="range" min="0" max="100"></label>
+        </div>
+        <div id="settings">
+          <button id="save">Lưu mẫu</button> <button id="restore">Mở mẫu đã lưu</button>
+          <p>Chỉ lưu chữ và màu của bố cục hiện tại trên thiết bị khi bạn bấm lưu. Ảnh không được lưu.</p>
+        </div>
+      </div>
+    </section>
+    <section id="preview" class="panel">
+      <div class="row"><b>Xem trước</b><span id="dims"></span></div>
+      <div class="stage"><canvas id="canvas" aria-label="Ảnh xem trước, kéo để căn vùng cắt"></canvas></div>
+      <div id="pager" class="row"><button id="prev">‹ Trước</button><span id="page"></span><button id="next">Sau ›</button></div>
+      <p id="warning" role="alert"></p>
+      <button class="primary" id="start">+ Chọn ảnh từ thiết bị</button>
+      <div class="actions" id="exports">
+        <button class="primary" id="png">Tải PNG</button><button id="jpg">Tải JPG</button>
+        <button class="primary" id="zip">Tải ảnh thẻ ZIP</button><button id="print">In A4</button>
+      </div>
+      <p id="hint"></p>
+    </section>
+    <section class="panel" id="promptBox" hidden>
+      <h2>Yêu cầu của bạn</h2>
+      <textarea id="prompt" rows="9" readonly aria-label="Yêu cầu để sao chép"></textarea>
+      <button id="copy" class="primary">Sao chép yêu cầu</button>
+      <hr>
+      <h2>Chỉnh tiếp ảnh kết quả</h2>
+      <p>Chọn ảnh đã tạo để mở trong mẫu thông báo, thiệp hoặc phụ lục. Bạn có thể đổi bố cục sau khi nhập.</p>
+      <label class="pick">Nhập ảnh kết quả<input type="file" id="result" accept="image/*"></label>
+    </section>
+  </div>
+</main>
+<aside id="status" role="status"></aside>
+<div id="printing"></div>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
