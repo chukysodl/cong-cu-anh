@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Chụp và chú thích · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+</head>
+<body class="desk guide">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="poster.html" >Thiết kế poster</a><a href="batch.html" >Ảnh hàng loạt</a><a href="guide.html" aria-current="page">Chú thích</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <h1>Chụp và chú thích</h1>
+  <div class="flex"><button id="capture" class="primary">Chụp màn hình</button><button id="paste">Dán ảnh</button><label class="pick">+ Thêm ảnh<input type="file" multiple id="files" accept="image/*"></label><button id="demo">Dùng thử</button></div>
+</div>
+<div class="side guideGrid">
+  <aside class="panel">
+    <h2>Bố cục tài liệu</h2>
+    <label>Tiêu đề<input id="title" maxlength="130" value="Hướng dẫn thực hiện"></label>
+    <label>Chú thích bước đang chọn<textarea id="caption" rows="3" maxlength="420" placeholder="Ví dụ, chọn Tệp rồi nhấn In" disabled></textarea></label>
+    <label>Số bước mỗi trang A4<select id="perPage"><option value="2">2 bước</option><option value="1">1 bước</option><option value="3">3 bước</option></select></label>
+    <hr>
+    <div class="row"><h2 id="count">Các bước</h2><button id="remove" class="danger">Xóa bước</button></div>
+    <div id="steps" class="rail"></div>
+    <div class="pair"><button id="prev">← Đưa lên</button><button id="next">Đưa xuống →</button></div>
+    <hr>
+    <label>Định dạng ảnh<select id="format"><option>PNG</option><option>JPG</option></select></label>
+    <div class="pair" style="margin-top:10px"><button id="single">Ảnh hiện tại</button><button id="long">Ảnh ghép dọc</button></div>
+    <button class="primary wide" style="margin-top:10px" id="pdf">Tải tài liệu PDF A4</button>
+    <p class="small" id="hint"></p>
+  </aside>
+  <section class="panel pin">
+    <div class="flex" id="tools">
+      <button data-tool="arrow">↗ Mũi tên</button><button data-tool="line">╱ Đường thẳng</button>
+      <button data-tool="curve">∿ Nét cong</button><button data-tool="rect">▢ Khung</button>
+      <button data-tool="ellipse">◯ Elip</button><button data-tool="number">① Đánh số</button>
+      <button data-tool="mask">■ Che kín</button><button data-tool="text">T Chữ</button>
+    </div>
+    <div class="flex" id="colors">
+      <label>Màu<input type="color" value="#df263d" id="color" style="width:55px"></label>
+      <label style="flex:1">Độ dày / Cỡ chữ<input id="weight" type="range" min="2" max="16" value="6"></label>
+      <label id="textBox" hidden>Nội dung<input id="annotation" maxlength="120" placeholder="Nhập chữ rồi chạm ảnh"></label>
+      <button id="undo">↶ Hoàn tác</button><button id="redo">↷ Làm lại</button>
+    </div>
+    <div class="stage" id="drop">
+      <div class="blank" id="blank"><b>Dán ảnh bằng Ctrl + V</b>Hoặc thả ảnh vào đây. Khi chụp màn hình, chỉ chọn cửa sổ bạn muốn chia sẻ.</div>
+      <canvas id="board" aria-label="Vẽ chú thích trên ảnh" hidden></canvas>
+    </div>
+    <div class="row"><b id="instruction"></b><span id="dims" class="small"></span></div>
+    <p class="small">Ảnh chỉ nằm trong phiên này. Dùng Che kín để tô đặc cả vùng nhạy cảm. Kiểm tra kỹ mép vùng che trước khi gửi tài liệu.</p>
+  </section>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="guide.js"></script>
+</body></html>

@@ -1,3 +1,55 @@
+# IMG-04, IMG-05, IMG-06 · 23/12/2026
+
+Nhánh `feat/hot-img04-creative` kế thừa `feat/hot-img01-studio` tại `a6e7fb14a6fcff7033d01187dd721de662e58d51`. Đã đọc báo cáo bên dưới và xác nhận cây gốc `da01e6a196086f3e7c62d0814d651a200304d6ff`. Bản làm việc trên máy có lịch sử riêng vì tạo từ ZIP. Khi tiếp tục, lấy nhánh mới trên GitHub và đối chiếu cây mã nguồn. Không merge main, không xuất bản.
+
+## Mở và sử dụng
+
+Tải ZIP của nhánh, giải nén đủ tệp rồi mở `index.html` bằng Chrome hoặc Edge. Chọn một trong ba thẻ dưới mục **Thiết kế và xử lý ảnh**. Không cần máy chủ, tài khoản, khóa API hoặc mạng cho ba công cụ này. Không tự lưu ảnh. Chỉ dùng dữ liệu giả lập trong kiểm thử.
+
+### IMG-04 · Thiết kế poster
+
+- Mở `poster.html`. Thư viện gồm 22 mẫu với các bố cục riêng, 4 mẫu trường học, 4 mẫu ngày lễ, 2 giấy khen/chứng nhận, 4 thư mời/thông báo, 2 banner hội nghị, 2 lịch học, 2 bìa Facebook và 2 thumbnail YouTube.
+- Chọn lớp trên thiết kế hoặc danh sách. Kéo để di chuyển, kéo chấm góc để đổi cỡ. Thả ảnh vào khung để thay hoặc dùng nút thêm. Chỉnh chữ tiếng Việt, phông, độ cong, viền, bóng, ảnh và hiệu ứng. Có thể căn chỉnh, đổi thứ tự, nhân bản, ẩn, khóa, hoàn tác và làm lại. Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+S và phím mũi tên hoạt động ngoài ô nhập.
+- **Lưu dự án** tải JSON có các lớp và bản PNG ảnh đã nhập, kể cả ảnh trong lớp ẩn. Mở lại bằng **Mở dự án**. Tệp dự án có giới hạn 160 MB. Không dùng tệp này để chia sẻ ảnh đã che. Với dữ liệu nhạy cảm, dùng IMG-06 và chỉ chia sẻ bản xuất đã kiểm tra.
+- PNG, JPG và PDF theo đúng tỷ lệ mẫu ở 300 dpi. A4 dọc 2480 × 3508, ngang 3508 × 2480. Mẫu vuông 2400 × 2400, hội nghị 3200 × 1200, bìa 2460 × 936, thumbnail 2560 × 1440. PDF dùng ảnh phẳng, chữ không chọn được. Với biển lớn, kiểm tra kích thước in cần thiết trước khi phóng.
+
+### IMG-05 · Ảnh hàng loạt
+
+- Mở `batch.html`, kéo thả hoặc chọn ảnh. Chọn pixel hoặc cm quy đổi ở 300 dpi. Điền một cạnh để tính cạnh kia. Khi điền hai cạnh, chọn vừa khung, cắt giữa hoặc thêm viền. Xuất JPG, PNG hoặc WebP. WebP dùng kích thước pixel đã quy đổi, không ghi DPI riêng.
+- Điền giới hạn KB (1 KB = 1024 byte). JPG/WebP thử nhiều mức chất lượng. PNG giữ nén không mất dữ liệu. Chỉ thu nhỏ thêm khi được chọn, báo lỗi nếu vẫn vượt ngưỡng. Kiểm tra kích thước cuối khi cần in đúng số cm. Giới hạn đầu ra mỗi ảnh là 32 triệu điểm ảnh và tối đa 16.384 px mỗi cạnh.
+- Tên chung tự thêm số, có thể đánh số cả tên gốc. Thêm chữ, logo hoặc cả hai, chọn góc, chính giữa hoặc lặp chéo. Có nút tải riêng và ZIP toàn bộ, tự phân biệt tên trùng. Xóa EXIF mặc định. Nếu bỏ chọn khi xuất JPG, ứng dụng cố gắng giữ khối EXIF của JPG đầu vào, có thể gồm GPS và thông tin máy ảnh. Các định dạng khác không sao chép EXIF.
+
+### IMG-06 · Chụp và chú thích
+
+- Mở `guide.html`. Dùng **Chụp màn hình** khi trình duyệt cho phép và chọn đúng cửa sổ. Ứng dụng lấy một khung hình rồi dừng luồng, không yêu cầu âm thanh. Nếu thiết bị không hỗ trợ, dùng Ctrl+V, Dán ảnh hoặc Thêm ảnh.
+- Vẽ mũi tên, đường thẳng, nét cong tự do, khung, elip, số tự động trên từng ảnh hoặc chữ. Kéo **Che kín** phủ rộng hơn dữ liệu cần ẩn. Có thể hoàn tác trong phiên. Bản xuất ghi màu đặc vào điểm ảnh trước khi co giãn, không nhúng ảnh gốc bên dưới. Kiểm tra cả các bước khác trước khi chia sẻ.
+- Sắp lại các bước, thêm tiêu đề và chú thích. Tải từng ảnh hoặc ảnh ghép dọc dạng PNG/JPG. Với hướng dẫn dài, chọn PDF A4 từ 1 đến 3 bước mỗi trang. IMG-04 và IMG-06 giảm ảnh nhập trên 4096 px cạnh dài để hạn chế bộ nhớ.
+
+## Kiểm thử
+
+Chạy từ thư mục gốc với Node và Playwright có Chrome/Edge, Python với Pillow và PyMuPDF. Nếu dùng Playwright bên ngoài node_modules, đặt PW trỏ đến gói đó. Các thư viện chỉ dùng cho kiểm thử.
+
+```sh
+node test-creative.cjs chrome ../work
+node test-creative.cjs msedge ../work
+python verify-creative.py ../work/creative-chrome ../work/creative-msedge
+node test-studio.cjs chrome ../work
+node test-studio.cjs msedge ../work
+python verify-exports.py ../work/studio-chrome ../work/studio-msedge
+git diff --check
+git diff --cached --check
+```
+
+- Đạt ngoại tuyến trên Chrome 159.0.8154.113 và Edge 159.0.4402.78. Kiểm tra màn hình 320, 375, 768, 1024 và 1400 px, mô phỏng chạm ở 390 × 844. Không ghi nhận yêu cầu HTTP(S) trong luồng mới trên máy tính.
+- Đã xuất và giải mã 22 PNG mỗi trình duyệt, đối chiếu kích thước và 300 dpi. Kiểm tra hiệu ứng, kéo thả, khóa, thứ tự, nhân bản, hoàn tác, làm lại, bỏ tệp dự án hỏng. Mở lại JSON cho JPG giống từng byte. Kiểm tra PDF giấy khen A4 ngang.
+- Đã thử ZIP với tên tiếng Việt, CRC, đánh số từ 009, logo và chữ, GPS giả lập, giới hạn 55 KB, thêm trường hợp 1 KB cần thu nhỏ và lô 3 nguồn trùng tên 6000 × 4000. Kiểm tra cm 5,08 × 2,54 ra 600 × 300 px, đủ ba định dạng.
+- Đã kiểm tra vùng tô đặc trên ảnh PNG/JPG, ảnh ghép và ảnh nhúng trong PDF, số trang và khổ A4. Xem trực tiếp bản dựng Poppler. Mô phỏng clipboard, luồng màn hình từ canvas và trường hợp trình duyệt từ chối. Luồng đã dừng sau khi chụp.
+- Chạy lại IMG-01–03 trên hai trình duyệt, gồm ZIP 60 ảnh và đối chiếu 720 vị trí trên PDF 45 trang. Mở lại cả bốn công cụ cũ và giữ nguyên bốn tệp HTML. Ngoại lệ cũ về tải mô hình MediaPipe vẫn như báo cáo trước.
+
+**Còn cần thử** trên thiết bị iOS/Android thật, quyền chia sẻ cửa sổ và clipboard thực, máy in giấy và máy ít RAM. Chưa thử sâu các mô hình AI của công cụ cũ. Không dùng dữ liệu cá nhân hay chụp màn hình người dùng trong bộ thử.
+
+---
+
 # IMG-01, IMG-02, IMG-03 · 22/12/2026
 
 Nhánh `feat/hot-img01-studio` của `chukysodl/cong-cu-anh`. Mốc gốc `780c763f2dff34aff5779c6ffd20fd5780dab9ff` (bổ sung HOT_START.md). Bản ZIP của GitHub khớp mã này, cây gốc `4c85e3702f2db9b86187701ed43bafd60c817a49`. Git qua HTTPS bị chặn trong môi trường lệnh. Dùng GitHub để tạo commit trực tiếp trên mốc gốc và cập nhật riêng nhánh tính năng, kiểm tra SHA, không force. Không merge hoặc xuất bản.

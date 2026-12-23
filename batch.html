@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Xử lý ảnh hàng loạt · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+</head>
+<body class="desk batch">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="poster.html" >Thiết kế poster</a><a href="batch.html" aria-current="page">Ảnh hàng loạt</a><a href="guide.html" >Chú thích</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+<h1>Xử lý ảnh hàng loạt</h1>
+<div class="flex"><button id="demo">Thử với ảnh mẫu</button><label class="pick">+ Thêm ảnh<input type="file" id="files" multiple accept="image/*"></label>
+<button class="primary" id="zip" disabled>Tải tất cả ZIP ↓</button></div></div>
+<div class="side">
+<aside class="panel" id="options">
+<h2>Kích thước và định dạng</h2>
+<div class="pair">
+<label>Định dạng<select id="format"><option>JPG</option><option>PNG</option><option>WebP</option></select></label>
+<label>Đơn vị<select id="unit"><option value="px">Pixel</option><option value="cm">cm • 300 dpi</option></select></label></div>
+<div class="pair">
+<label>Rộng<input type="number" id="width" min=".01" step="any" placeholder="Gốc"></label>
+<label>Cao<input type="number" id="height" min=".01" step="any" placeholder="Gốc"></label></div>
+<label>Khớp khung<select id="fit"><option value="fit">Giữ tỷ lệ, vừa trong khung</option><option value="crop">Cắt giữa, đủ kích thước</option><option value="pad">Thêm viền, đủ kích thước</option></select></label>
+<label>Giới hạn mỗi ảnh (KB)<input type="number" min="1" step="1" id="target" placeholder="Không giới hạn"></label>
+<label class="check"><input id="shrink" type="checkbox">Cho phép giảm kích thước để đạt giới hạn</label>
+<label id="qualityBox">Chất lượng tối đa <output id="q"></output><input id="quality" type="range" min="10" max="100" value="92"></label>
+<p class="small" id="note"></p>
+<details open><summary>Đặt tên và đánh số</summary>
+<label>Tên chung<input id="prefix" maxlength="55" placeholder="Để trống để giữ tên gốc"></label>
+<div class="pair"><label>Bắt đầu từ<input type="number" min="0" max="9999999" id="from" value="1"></label>
+<label>Số chữ số<select id="digits"><option>3</option><option>2</option><option>4</option><option>5</option><option>1</option></select></label></div>
+<label class="check"><input id="number" type="checkbox">Đánh số cả khi giữ tên gốc</label>
+</details>
+<details open><summary>Đóng dấu và logo</summary>
+<label>Chữ trên ảnh<input id="water" placeholder="Ví dụ, © Ban Mai" maxlength="100"></label>
+<div class="flex" style="margin-top:10px"><label class="pick">Chọn logo<input type="file" id="logo" accept="image/*"></label><button id="removeLogo" disabled>Bỏ logo</button></div>
+<label>Vị trí<select id="position"><option value="br">Dưới phải</option><option value="bl">Dưới trái</option><option value="tr">Trên phải</option><option value="tl">Trên trái</option><option value="cc">Chính giữa</option><option value="tile">Lặp chéo</option></select></label>
+<div class="pair"><label>Màu chữ<input id="color" type="color" value="#ffffff"></label><label>Độ hiện rõ<input type="range" id="opacity" min="5" max="100" value="78"></label></div>
+<label>Kích cỡ dấu<input id="markSize" type="range" min="10" max="65" value="30"></label>
+</details>
+<hr><label class="check"><input type="checkbox" checked id="stripExif">Xóa vị trí GPS và EXIF</label>
+<p class="small" id="privacy"></p>
+<button id="reset" class="wide">Đặt lại tùy chọn</button>
+</aside>
+<section class="panel pin">
+<div class="row"><b id="count">Chưa có ảnh</b><div class="flex"><button id="remove" disabled>Bỏ ảnh</button><button class="danger" id="clear" disabled>Xóa hết</button></div></div>
+<div class="stage" id="drop" style="height:clamp(210px,39vh,460px)">
+<div class="blank" id="blank"><b>Thả ảnh vào đây</b>Chọn nhiều ảnh từ thiết bị. Ảnh được xử lý lần lượt trên máy và tệp gốc được giữ nguyên.</div>
+<canvas id="view" hidden></canvas></div>
+<div class="row"><div id="info" style="overflow-wrap:anywhere;min-width:0"></div><button id="one" disabled style="flex:none">Tải ảnh này</button></div>
+<p id="summary" role="status"></p><p class="warn" id="warning" role="alert"></p>
+<div class="fileList" id="list"></div>
+</section></div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="batch.js"></script>
+</body></html>

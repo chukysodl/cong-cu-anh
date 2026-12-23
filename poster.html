@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Thiết kế poster · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+</head>
+<body class="desk poster">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="poster.html" aria-current="page">Thiết kế poster</a><a href="batch.html" >Ảnh hàng loạt</a><a href="guide.html" >Chú thích</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <h1>Thiết kế poster</h1>
+  <div class="flex">
+    <label class="pick">Mở dự án<input type="file" id="open" accept=".json"></label>
+    <button id="save">Lưu dự án</button>
+    <select id="format" aria-label="Định dạng xuất" style="width:auto;margin:0"><option>PNG</option><option>JPG</option><option>PDF</option></select>
+    <button class="primary" id="export">Tải về ↓</button>
+  </div>
+</div>
+<div class="posterGrid">
+  <aside class="panel">
+    <h2>Thư viện mẫu</h2>
+    <select id="filter" aria-label="Nhóm thiết kế"></select>
+    <div id="gallery"></div>
+  </aside>
+  <section class="pin panel">
+    <div class="row">
+      <b id="name"></b>
+      <div class="flex"><button id="undo" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)">↶</button><button id="redo" aria-label="Làm lại" title="Làm lại (Ctrl+Y)">↷</button></div>
+    </div>
+    <div class="stage"><canvas id="board" aria-label="Kéo để di chuyển lớp, kéo chấm góc để đổi cỡ"></canvas></div>
+    <div class="row small"><span id="dims"></span><label class="check" style="margin:0">Nền<input type="color" id="bg" style="width:38px;height:27px;margin:0"></label></div>
+    <p id="warning" class="warn" role="alert"></p>
+  </section>
+  <aside class="panel">
+    <div class="cluster"><button id="addText">+ Chữ</button><label class="pick">+ Ảnh<input id="addPhoto" type="file" accept="image/*"></label><button id="addShape">+ Hình</button></div>
+    <p class="small">Chọn lớp trên mẫu rồi kéo để di chuyển. Kéo chấm ở góc để đổi cỡ.</p>
+    <div id="controls">
+      <section id="textTools">
+        <label>Nội dung<textarea rows="2" maxlength="6000" data-prop="value" id="words"></textarea></label>
+        <div class="pair"><label>Phông chữ<select data-prop="font"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Tahoma</option><option>Verdana</option><option>Courier New</option></select></label>
+        <label>Cỡ chữ<input type="number" data-prop="size" min="6" max="500"></label></div>
+        <div class="flex">
+          <label class="check"><input type="checkbox" data-prop="bold">Đậm</label>
+          <label class="check"><input type="checkbox" data-prop="italic">Nghiêng</label>
+          <select data-prop="align" aria-label="Căn chữ" style="width:auto;margin:0"><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select>
+        </div>
+        <div class="pair"><label>Độ cong<input type="range" data-prop="curve" min="-175" max="175"></label><label>Bóng đổ<input type="range" data-prop="shadow" min="0" max="40"></label>
+        <label>Độ dày viền<input type="range" data-prop="outline" min="0" max="22"></label><label>Màu viền<input type="color" data-prop="edge"></label></div>
+      </section>
+      <section id="imageTools">
+        <label class="pick wide">Thay ảnh trong khung<input type="file" id="replace" accept="image/*"></label>
+        <label>Hiệu ứng ảnh<select data-prop="effect"><option value="">Nguyên bản</option><option value="bw">Đen trắng</option><option value="warm">Màu phim ấm</option><option value="pop">Rực rỡ</option><option value="dim">Nền tối để đặt chữ</option></select></label>
+        <div class="pair"><label>Thu phóng<input type="range" min="100" max="400" data-prop="zoom"></label><label>Bo góc<input type="range" min="0" max="50" data-prop="radius"></label>
+        <label>Cắt ngang<input type="range" min="0" max="100" data-prop="panX"></label><label>Cắt dọc<input type="range" min="0" max="100" data-prop="panY"></label></div>
+      </section>
+      <label id="shapeTools">Hình trang trí<select data-prop="form" id="form"></select></label>
+      <div class="pair"><label id="fill">Màu lớp<input type="color" data-prop="color"></label>
+      <label>Xoay (°)<input type="number" min="-360" max="360" data-prop="angle"></label></div>
+      <label>Độ hiện rõ<input type="range" data-prop="alpha" min="0" max="100"></label>
+      <details><summary>Vị trí và kích thước</summary>
+        <div class="pair"><label>X<input type="number" min="-4000" max="4000" data-prop="x"></label><label>Y<input type="number" min="-4000" max="4000" data-prop="y"></label>
+        <label>Rộng<input type="number" min="10" max="4000" data-prop="w"></label><label>Cao<input type="number" min="10" max="4000" data-prop="h"></label></div>
+        <p class="small">Theo tỷ lệ ngang 1.000 đơn vị.</p>
+        <div class="triple" id="aligners"><button data-at="left">Trái</button><button data-at="center">Giữa</button><button data-at="right">Phải</button>
+        <button data-at="top">Trên</button><button data-at="middle">Tâm dọc</button><button data-at="bottom">Dưới</button></div>
+      </details>
+      <hr><h2>Quản lý lớp</h2>
+      <div class="triple"><button id="up">Lên</button><button id="down">Xuống</button><button id="dup">Nhân bản</button>
+        <button id="hide">Ẩn</button><button id="lock">Khóa</button><button class="danger" id="del">Xóa</button></div>
+    </div>
+    <div id="layers"></div>
+    <p class="small">Tệp dự án JSON chứa các ảnh bạn đã thêm vào thiết kế. Chỉ chia sẻ khi bạn muốn gửi cả ảnh.</p>
+  </aside>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="templates.js"></script>
+<script src="paint.js"></script>
+<script src="poster.js"></script>
+</body></html>

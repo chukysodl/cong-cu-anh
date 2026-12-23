@@ -86,22 +86,29 @@ function download(blob,name) {
 
 // Store JPEG files without recompressing. UTF-8 filenames, no directory paths.
 async function portraitZip(items, dimensions) {
-  const parts=[], directory=[], used=new Set();
-  let offset=0, dirSize=0;
   const c=surface(dimensions.w,dimensions.h);
   const ctx=c.getContext('2d');
   ctx.imageSmoothingQuality='high';
-  for(const item of items){
+  return imageZip(items,"jpg",async item=>{
     rect(ctx,'white',0,0,c.width,c.height);
     cover(ctx,item,0,0,c.width,c.height);
-    const jpg=await jpegWithDpi(c,300);
-    const data=new Uint8Array(await jpg.arrayBuffer());
+    return jpegWithDpi(c,300);
+  });
+}
+
+async function imageZip(items,extension,encode) {
+  const parts=[], directory=[], used=new Set();
+  let offset=0, dirSize=0;
+  for(const item of items){
+    const blob=await encode(item);
+    const data=new Uint8Array(await blob.arrayBuffer());
+    if(offset+data.length+1024>0xffffffff)throw Error('ZIP vượt 4 GB. Hãy chia nhỏ lô ảnh.');
     const base=item.label.normalize('NFC').replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')
       .replace(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i,'_$&').slice(0,72).replace(/[ .]+$/,'') || 'Ảnh';
     let name=base, suffix=2;
     while(used.has(name.toLowerCase()))name=base+' ('+(suffix++)+')';
     used.add(name.toLowerCase());
-    const utf8=new TextEncoder().encode(name+'.jpg');
+    const utf8=new TextEncoder().encode(name+'.'+extension);
     const local=new Uint8Array(30), central=new Uint8Array(46);
     const a=new DataView(local.buffer), b=new DataView(central.buffer);
     a.setUint32(0,0x04034b50,true);
@@ -116,7 +123,7 @@ async function portraitZip(items, dimensions) {
     b.setUint16(4,20,true);
     central.set(local.subarray(4),6);
     b.setUint32(42,offset,true);
-    parts.push(local,utf8,jpg);
+    parts.push(local,utf8,blob);
     directory.push(central,utf8);
     offset+=local.length+utf8.length+data.length;
     dirSize+=central.length+utf8.length;
@@ -132,7 +139,7 @@ async function portraitZip(items, dimensions) {
 
 // Each A4 page uses the same 300 dpi JPEG as the print view. Keep only
 // compressed blobs between pages. All PDF syntax is ASCII, separate from pixels.
-async function a4Pdf(count, render) {
+async function a4Pdf(count, render, mmWidth=210, mmHeight=297) {
   const parts=[], offsets=[0];
   let length=0;
   function append(part){
@@ -149,7 +156,7 @@ async function a4Pdf(count, render) {
     }else append(' >>');
     append('\nendobj\n');
   }
-  const width=(210*72/25.4).toFixed(4), height=(297*72/25.4).toFixed(4);
+  const width=(mmWidth*72/25.4).toFixed(4), height=(mmHeight*72/25.4).toFixed(4);
   append('%PDF-1.4\n%');
   append(new Blob([new Uint8Array([226,227,207,211,10])]));
   object(1,'/Type /Catalog /Pages 2 0 R');
@@ -157,7 +164,7 @@ async function a4Pdf(count, render) {
   object(2,'/Type /Pages /Count '+count+' /Kids ['+kids.join(' ')+']');
   for(let i=0;i<count;i++){
     const id=3+i*3;
-    const c=render(i);
+    const c=await render(i);
     const jpg=await jpegWithDpi(c,300);
     object(id,'/Type /Page /Parent 2 0 R /MediaBox [0 0 '+width+' '+height+'] '+
       '/Resources << /XObject << /Im '+(id+1)+' 0 R >> >> /Contents '+(id+2)+' 0 R');
