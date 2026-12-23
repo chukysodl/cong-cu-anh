@@ -1,3 +1,69 @@
+# IMG-10, IMG-11, IMG-12 · 23/12/2026
+
+Nhánh `feat/hot-img10-school-scan-qr` kế thừa `feat/hot-img07-photo-plan-merge` tại `bcb03a170a67e81e96caf6a99e596d7317f36960`. Đã đọc trạng thái cũ và đối chiếu cây mã nguồn `bdb130b04ad663c79ac11e74ba0da40d5b650473`. Thư mục cục bộ có lịch sử riêng do khởi tạo từ ZIP. Khi tiếp tục hãy lấy mốc từ nhánh GitHub. Không merge main, không xuất bản.
+
+## Dùng thử ngoại tuyến
+
+Tải ZIP nhánh, giải nén toàn bộ kể cả thư mục `vendor`, mở `index.html` trong Chrome hoặc Edge và chọn **Lớp học và văn phòng**. Cả ba trang mới mở trực tiếp từ ổ đĩa, chặn kết nối qua CSP, không gọi API, không lưu dữ liệu đầu vào vào bộ nhớ lâu dài của trang. Tải tệp kết quả trước khi đóng hoặc tải lại trang.
+
+- Giữ các đường dẫn và mã xử lý của IMG-01 đến IMG-09 cùng bốn công cụ ban đầu. Chỉ thêm nhóm liên kết vào trang chủ và mở rộng bộ chọn giao diện thẻ trong `studio.css`. Tái dùng `art.js`, `files.js`, `creative.js`, `sheets.js` cho canvas, xếp trang, đọc XLSX/CSV, tải tệp, ghi 300 dpi, xuất PDF và ZIP. Các giới hạn đọc bảng của IMG-09 vẫn áp dụng.
+- Chỉ dùng dữ liệu giả lập khi thử. Không gửi ảnh, danh sách hay nội dung QR ra ngoài. Tệp tải xuống có thể chứa dữ liệu cá nhân hoặc thông tin kết nối, cần kiểm tra trước khi chia sẻ.
+
+### IMG-10 · Studio thiết kế giáo dục
+
+Mở `school.html`. Chọn nhóm, sau đó chọn hình thu nhỏ. Nút **Dữ liệu mẫu** nạp lại lịch và danh sách mẫu. Có 18 bố cục được vẽ theo kích thước in.
+
+| Nhóm | Bố cục |
+| --- | --- |
+| Thời khóa biểu | Tuần sắc màu, Nhật ký tuần, Từng ngày |
+| Sơ đồ lớp | Bàn thẳng, Cụm học tập, Chữ U |
+| Nhãn và tên | Nhãn vở, Nhãn sách, Bảng tên bàn, Thẻ đeo |
+| Trực nhật | Lịch trực, Phân công nhóm |
+| Thi đua | Sổ điểm, Đường đua |
+| Phiếu khen | Vinh danh, Ngôi sao |
+| Sinh nhật | Bánh kem, Bóng bay |
+
+- Dùng **CSV lịch học** hoặc **CSV học sinh** để lấy mẫu. Nhập XLSX hoặc CSV UTF-8, chọn trang tính nếu có nhiều trang. Lịch nhận các dạng mỗi thứ một cột, mỗi tiết một cột hoặc mỗi dòng gồm Thứ, Buổi, Tiết, Môn học. Nên ghi rõ Sáng, Chiều. Nếu thiếu buổi, ứng dụng mặc định sáng và có thể suy ra chiều khi quay lại tiết 1. Xem lại các ô trùng hoặc bỏ qua. Khi trùng, giữ môn đầu tiên. Chạm ô lịch để sửa, đổi màu ở danh sách môn.
+- Bảng học sinh dùng Họ và tên, có thể kèm Điểm, Ngày sinh và Nhận xét. Có thể nhập trực tiếp theo từng dòng dạng `Họ tên | Điểm | Ngày sinh | Nhận xét`. Xếp dãy, hàng, chỗ mỗi bàn, đảo ngẫu nhiên hoặc xếp theo tên. Chạm hai ghế để đổi chỗ, dùng dấu gạch ngang cho chỗ trống. Nếu vượt sức chứa, chuyển sang trang tiếp. Xếp chỗ thay đổi thứ tự danh sách trong phiên.
+- Lịch trực chia năm ngày từ thứ Hai tới thứ Sáu, luân phiên theo tuần. Thi đua sắp điểm giảm dần. Mẫu nhãn, phiếu khen và thiệp có thể chọn riêng một người hoặc toàn lớp. Xuất PDF tất cả các trang, PNG/JPG trang hiện tại. A4 2480 × 3508 px hoặc 3508 × 2480 px, 300 dpi. Kiểm tra tên và môn dài khi khung chữ thu nhỏ.
+
+### IMG-11 · Xử lý ảnh tài liệu
+
+Mở `scan.html`, thử mẫu, chụp qua bộ chọn camera của thiết bị hoặc chọn/thả nhiều ảnh. Nút chụp có thể mở trình chọn tệp trên máy tính hoặc nếu trình duyệt không hỗ trợ camera. Không dùng dịch vụ bên ngoài.
+
+- Ứng dụng ước lượng vùng giấy theo độ tương phản với viền, tìm tứ giác và lấy giao của các cạnh. Nền đồng màu với giấy, bóng mạnh, nhiều tờ trong một ảnh, mép cong hoặc góc khuất có thể làm sai kết quả. Kéo chấm xanh trên ảnh gốc để chỉnh, dùng **Lấy cả ảnh** nếu cần. Xoay bản nắn 90° khi giấy ngược hướng. Ảnh đầu ra được lấy mẫu bằng phép biến đổi phối cảnh.
+- So sánh trước và sau, chọn màu, xám hoặc đen trắng, giảm bóng và chỉnh ngưỡng. Ước lượng độ sáng nền theo từng vùng. Không đảm bảo phục hồi vùng tối đã mất dữ liệu. Giữ mức trắng nền thấp nếu cần bảo toàn chữ mờ, màu dấu hoặc chi tiết ảnh. Tùy chọn áp dụng màu cho tất cả giữ bốn góc riêng của từng ảnh.
+- Sắp mặt trước rồi mặt sau và chọn **Hai mặt chung trang**. Mỗi cặp nằm trên một tờ A4, mặt lẻ cuối có trang riêng. Vừa trang giữ tỷ lệ ước tính. Chọn thẻ 85,6 × 54 mm hoặc nhập chiều rộng và cao thực để ấn định tỷ lệ chính xác. Vùng tối đa 200 × 287 mm khi in một mặt, 200 × 140 mm mỗi mặt khi ghép cặp. Chọn in 100%, không tự co giãn theo máy in.
+- Tải PDF nhiều trang hoặc PNG/JPG trang A4 hiện tại. PDF chứa ảnh phẳng, không có OCR. Cạnh dài ảnh nhập được giới hạn ở 3600 px. Số điểm ảnh in không làm tăng chi tiết thực của ảnh nguồn. Chia lô nếu máy có ít RAM.
+
+### IMG-12 · Thiết kế tem QR
+
+Mở `qr.html`. Chọn loại mã, điền thông tin hoặc nhập XLSX/CSV UTF-8. Có nút thử 12 tem và tải CSV mẫu. Mỗi dòng bảng là một tem, dùng Mã, Loại, Tiêu đề, Nội dung, Chú thích. Nếu thiếu nội dung văn bản, có thể dùng Mã. Giữ số điện thoại và mã trong ô định dạng văn bản để tránh mất số 0 ở đầu.
+
+- Các loại gồm văn bản, URL HTTP(S), WiFi, danh thiếp vCard 3.0, số điện thoại, email. Với WiFi, dùng SSID, Mật khẩu, Bảo mật, Mạng ẩn. Với danh thiếp, dùng Họ tên, Điện thoại, Email, Đơn vị, Chức vụ. Nội dung WiFi có thể được đọc bởi bất kỳ ai có mã, kể cả khi ô nhập hiện dấu che.
+- Chọn tem tài sản 62 × 40 mm, thiết bị 90 × 54 mm, hồ sơ 48 × 64 mm hoặc mã vuông 44 × 44 mm. Chèn logo chung, chỉnh cỡ và màu nhấn. Tải PNG hoặc SVG của tem hiện tại, ZIP từng PNG hoặc PDF xếp nhiều tem A4. Chế độ vuông chỉ in mã.
+- Bộ tạo và bộ đọc tách biệt, chạy cục bộ. Xem [nguồn và giấy phép](vendor/README.md). Mỗi tem được dựng từ SVG, đọc lại bằng jsQR từ điểm ảnh và đối chiếu với chuỗi cần mã hóa. Nếu không khớp, ứng dụng báo dòng lỗi và khóa xuất cả lô. Khi tạo PDF, kiểm lại từng vùng QR sau khi mã hóa JPEG với cùng thiết lập in. Nếu mật độ quá cao, rút ngắn nội dung, giảm logo hoặc đổi khổ. Việc đọc lại không xác minh đích URL, quyền truy cập WiFi hoặc chất lượng máy in thực tế.
+
+## Kiểm thử
+
+Dùng Node với Playwright, Chrome và Edge, Python với openpyxl, Pillow, PyMuPDF, NumPy và OpenCV. Nếu Playwright nằm ngoài node_modules, đặt PW trỏ tới gói đó. Các thư viện kiểm thử không cần cài khi chỉ dùng trang web.
+
+```sh
+python -X utf8 verify-print.py fixtures ../work
+node test-print.cjs chrome ../work
+node test-print.cjs msedge ../work
+python -X utf8 verify-print.py ../work/print-chrome ../work/print-msedge
+git diff --check
+git diff --cached --check
+```
+
+- Đạt ngoại tuyến trên Chrome 159.0.8154.113 và Edge 159.0.4402.78. Bộ thử mở trang chủ và ba trang mới, không ghi nhận yêu cầu HTTP(S) hoặc lỗi JavaScript. Kiểm tra 1390 × 940, các chiều rộng 1024, 768, 390 và 320 px, có mô phỏng thao tác cảm ứng.
+- IMG-10 đã đọc lịch CSV và ba kiểu lịch trong XLSX, trang danh sách 31 học sinh, đổi màu, sửa tiết, đổi ghế, chọn người nhận, xuất đủ 18 PNG, JPG và PDF 4 trang nhãn. Đo kích thước và DPI tệp ảnh.
+- IMG-11 dùng ảnh có bốn góc biết trước, đường kẻ, dấu màu và độ sáng thay đổi. Sai số mỗi góc dưới 5 px trên ảnh thử 1100 × 820. Đã kiểm tra vị trí đường kẻ sau nắn, mức giảm bóng, màu, xám, đen trắng, xoay, chỉnh tay, giới hạn mm và ghép 3 mặt lên PDF 2 trang.
+- IMG-12 đã thử sáu loại nội dung, ký tự tiếng Việt và ký tự đặc biệt, logo, SVG, sửa dòng lỗi. Trên từng trình duyệt, OpenCV đối chiếu đủ 25 mã có logo trong ZIP và 25 mã trong PDF hai trang, cùng 100 mã khác trên PDF sáu trang. Kiểm tra CRC, tên tệp và độ phân giải.
+- Đã chạy các lệnh kiểm thử IMG-01 đến IMG-09 ở mục kế tiếp trên hai trình duyệt. Trong một lượt song song, Edge cho hai JPG khác byte sau khi mở lại dự án poster IMG-04. Hai lượt chạy riêng sau đó đều đạt, chưa xác định nguyên nhân của lần sai khác. Không sửa mã poster. Các kiểm tra độc lập tệp xuất cũ đều đạt.
+- Chưa thử camera, điện thoại, máy in và máy quét QR vật lý, chưa dùng tài liệu cá nhân. Nên kiểm tra thêm giấy có bóng gắt trên nền sáng, thiết bị ít RAM và độ đọc được của tem sau khi in thực tế. Trước lần sửa tiếp theo, đối chiếu HEAD và đọc báo cáo này.
+
 # IMG-07, IMG-08, IMG-09 · 23/12/2026
 
 Nhánh `feat/hot-img07-photo-plan-merge` kế thừa `feat/hot-img04-creative` tại `9df40bcf6d394461f33594da9dd825ce34c1658a`. Đã đọc trạng thái cũ và kiểm tra cây gốc `935927ff38904834659fd051f500338f9a07e181`. Bản làm việc cục bộ khởi tạo từ ZIP nên có lịch sử riêng. Dùng nhánh trên GitHub làm mốc cho lần tiếp theo. Không merge main, không xuất bản.

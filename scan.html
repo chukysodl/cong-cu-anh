@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Xử lý ảnh tài liệu · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="print-tools.css">
+</head>
+<body class="desk work printTools scan">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="school.html">Giáo dục</a><a href="scan.html" aria-current="page">Ảnh tài liệu</a><a href="qr.html">Tem QR</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading"><div><h1>Xử lý ảnh tài liệu</h1><p class="lead">Kéo bốn góc theo mép giấy, kiểm tra bản nắn thẳng rồi ghép trang in.</p></div>
+<div class="toolbar"><button id="demo">Thử mẫu</button><label class="pick">Chụp ảnh<input id="camera" type="file" accept="image/*" capture="environment"></label><label class="pick">+ Thêm ảnh<input id="files" type="file" multiple accept="image/*"></label><select aria-label="Định dạng" id="format"><option value="pdf">PDF · Tất cả</option><option value="png">PNG · Trang này</option><option value="jpg">JPG · Trang này</option></select><button class="primary" id="export">Tải về ↓</button></div></div>
+<div class="workgrid">
+  <div class="panels">
+    <section class="panel">
+      <h2>Màu và nền giấy</h2>
+      <div class="tabline spaced" id="modes"><button data-mode="color">Màu</button><button data-mode="gray">Xám</button><button data-mode="bw">Đen trắng</button></div>
+      <label>Giảm bóng và trắng nền <output id="amount"></output><input id="strength" type="range" min="0" max="100" value="65"></label>
+      <label id="darkBox" hidden>Ngưỡng đen trắng<input id="threshold" type="range" min="45" max="245" value="160"></label>
+      <button class="wide spaced" id="apply">Áp dụng màu cho tất cả</button>
+      <p class="small">Để giữ dấu, chữ nhạt và màu gốc, dùng chế độ Màu và giảm mức trắng nền. Kiểm tra từng mặt trước khi in.</p>
+    </section>
+    <section class="panel">
+      <h2>Trang in A4</h2>
+      <label>Bố cục<select id="layout"><option value="one">Mỗi ảnh một trang</option><option value="pair">Hai mặt chung trang</option></select></label>
+      <label>Kích thước<select id="dimensions"><option value="fit">Vừa trang, giữ tỷ lệ</option><option value="card">Thẻ 85,6 × 54 mm</option><option value="page">Giấy A4, lề 5 mm</option><option value="custom">Tự nhập theo mm</option></select></label>
+      <div class="pair" id="custom" hidden><label>Rộng (mm)<input id="mmW" type="number" min="5" max="200" step="0.1" value="85.6"></label><label>Cao (mm)<input id="mmH" type="number" min="5" max="287" step="0.1" value="54"></label></div>
+      <p class="small note" id="measure"></p>
+      <p class="small">In ở 100% để giữ đúng kích thước. Chế độ thẻ và kích thước tự nhập nắn ảnh theo đúng tỷ lệ đã chọn.</p>
+    </section>
+  </div>
+  <section class="panel pin" id="board">
+    <div class="row"><h2 id="name">Thêm tài liệu</h2><div class="tabline"><button id="compare">So sánh</button><button id="paperView">Trang A4</button></div></div>
+    <div id="empty" class="stage"><b>Chọn ảnh giấy tờ hoặc thả nhiều ảnh vào đây. Bạn cũng có thể thử với mẫu có sẵn.</b></div>
+    <div id="active" hidden>
+      <div id="views">
+        <div id="original"><p class="small">Ảnh gốc • Kéo chấm xanh để căn mép</p><div class="stage"><canvas id="before" class="interactive"></canvas></div></div>
+        <div><p class="small" id="caption">Sau khi nắn thẳng</p><div class="stage"><canvas id="after"></canvas></div></div>
+      </div>
+      <div class="toolbar" id="adjust"><button id="detect">Dò lại 4 góc</button><button id="full">Lấy cả ảnh</button><button id="rotate">Xoay bản nắn 90°</button></div>
+      <p class="small" id="result"></p>
+      <div id="stripScan" class="rail"></div>
+      <div class="row"><div class="toolbar"><button id="up">← Chuyển trước</button><button id="down">Chuyển sau →</button><button id="remove" class="danger">Bỏ ảnh</button></div><span id="pages" class="badge"></span></div>
+    </div>
+  </section>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="sheets.js"></script>
+<script src="print-tools.js"></script>
+<script src="scan-engine.js"></script>
+<script src="scan.js"></script>
+</body></html>

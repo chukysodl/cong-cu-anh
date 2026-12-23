@@ -34,17 +34,17 @@ h2{font-size:17px;letter-spacing:-.25px}
 #card{width:39%;right:10%;top:30%;transform:rotate(7deg)}
 .hero:hover #card{transform:rotate(4deg) translateY(-5px)}
 .home h2{font-size:23px;margin:30px 0 16px}
-:is(.tools,.creative,.suite){display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-:is(.tools,.creative,.suite) a,.panel{border-radius:20px;border:1px solid var(--line);background:#fff;padding:22px;box-shadow:0 3px 8px #20265304}
-:is(.tools,.creative,.suite) a{color:var(--muted);font-size:15px;font-weight:400;position:relative;transition:.18s}
-:is(.tools,.creative,.suite) a:after{content:"↗";position:absolute;right:22px;top:20px;font-size:20px;color:#8490a8}
-:is(.tools,.creative,.suite) a:hover{transform:translateY(-3px);border-color:#a9b6fb;box-shadow:0 9px 25px #1928460c}
-:is(.tools,.creative,.suite) b{display:block;color:var(--ink);font-size:19px;margin:12px 0 4px;letter-spacing:-.4px}
+:is(.tools,.creative,.suite,.office){display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+:is(.tools,.creative,.suite,.office) a,.panel{border-radius:20px;border:1px solid var(--line);background:#fff;padding:22px;box-shadow:0 3px 8px #20265304}
+:is(.tools,.creative,.suite,.office) a{color:var(--muted);font-size:15px;font-weight:400;position:relative;transition:.18s}
+:is(.tools,.creative,.suite,.office) a:after{content:"↗";position:absolute;right:22px;top:20px;font-size:20px;color:#8490a8}
+:is(.tools,.creative,.suite,.office) a:hover{transform:translateY(-3px);border-color:#a9b6fb;box-shadow:0 9px 25px #1928460c}
+:is(.tools,.creative,.suite,.office) b{display:block;color:var(--ink);font-size:19px;margin:12px 0 4px;letter-spacing:-.4px}
 .home svg{display:block;width:46px;height:46px;border-radius:14px;padding:10px;background:#f1ebff;stroke:#7340d7;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-:is(.tools,.creative,.suite) a:nth-child(2) svg,:is(.tools,.creative,.suite) a:nth-child(4) svg{background:#e2f6f0;stroke:#067b69}
-:is(.tools,.creative,.suite) a:nth-child(3) svg,:is(.tools,.creative,.suite) a:nth-child(5) svg{background:#e6efff;stroke:#2c60cb}
-:is(.tools,.creative,.suite) a:nth-child(4) svg{background:#fff0da;stroke:#ba6100}
-:is(.tools,.creative,.suite) a:last-child svg{background:#ffebed;stroke:#c5415d}
+:is(.tools,.creative,.suite,.office) a:nth-child(2) svg,:is(.tools,.creative,.suite,.office) a:nth-child(4) svg{background:#e2f6f0;stroke:#067b69}
+:is(.tools,.creative,.suite,.office) a:nth-child(3) svg,:is(.tools,.creative,.suite,.office) a:nth-child(5) svg{background:#e6efff;stroke:#2c60cb}
+:is(.tools,.creative,.suite,.office) a:nth-child(4) svg{background:#fff0da;stroke:#ba6100}
+:is(.tools,.creative,.suite,.office) a:last-child svg{background:#ffebed;stroke:#c5415d}
 details{margin:24px 0;color:var(--muted)}
 summary{cursor:pointer;font-weight:600}
 .heading{margin:25px 0 20px}
@@ -102,7 +102,7 @@ input[type=color]{width:34px;height:34px;padding:3px;margin:0;cursor:pointer}
 #progress{flex:1;min-width:64px;accent-color:var(--blue)}
 #status:not(:empty){position:fixed;z-index:5;bottom:20px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:#192846;color:white;border-radius:12px;padding:12px 20px}
 @media(max-width:950px){
-  :is(.tools,.creative,.suite){grid-template-columns:1fr 1fr}
+  :is(.tools,.creative,.suite,.office){grid-template-columns:1fr 1fr}
   .workspace{grid-template-columns:310px minmax(0,1fr);gap:12px}
   .panel{padding:15px}
   nav{gap:0}
@@ -145,11 +145,11 @@ input[type=color]{width:34px;height:34px;padding:3px;margin:0;cursor:pointer}
   .workspace:has(#controls :is(input:not([type]),textarea):focus) #preview{position:static}
 }
 @media(max-width:580px){
-  :is(.tools,.creative,.suite){grid-template-columns:1fr;gap:10px}
-  :is(.tools,.creative,.suite) a{padding:16px 27px 16px 76px;font-size:14px}
-  :is(.tools,.creative,.suite) a:after{right:11px;top:14px;font-size:16px}
+  :is(.tools,.creative,.suite,.office){grid-template-columns:1fr;gap:10px}
+  :is(.tools,.creative,.suite,.office) a{padding:16px 27px 16px 76px;font-size:14px}
+  :is(.tools,.creative,.suite,.office) a:after{right:11px;top:14px;font-size:16px}
   .home svg{position:absolute;left:15px;top:18px}
-  :is(.tools,.creative,.suite) b{margin:0 0 3px;font-size:17px}
+  :is(.tools,.creative,.suite,.office) b{margin:0 0 3px;font-size:17px}
   .home h2{margin:20px 0 12px}
 }
 @media(max-height:600px){#preview{position:static}}

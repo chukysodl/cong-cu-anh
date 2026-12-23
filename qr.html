@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Thiết kế tem QR · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="print-tools.css">
+</head>
+<body class="desk work printTools qr">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="school.html">Giáo dục</a><a href="scan.html">Ảnh tài liệu</a><a href="qr.html" aria-current="page">Tem QR</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading"><div><h1>Thiết kế tem QR</h1><p class="lead">Nhập từng mã hoặc cả danh sách. Mỗi tem được đọc lại trên thiết bị trước khi xuất.</p></div>
+<div class="toolbar"><button id="demo">Thử 12 tem</button><button id="sample">CSV mẫu</button><label class="pick">+ Excel / CSV<input type="file" id="file" accept=".csv,.xlsx"></label>
+<select id="format" aria-label="Định dạng"><option value="png">PNG · Tem này</option><option value="svg">SVG · Tem này</option><option value="pdf">PDF A4 · Tất cả</option><option value="zip">ZIP ảnh PNG</option></select><button class="primary" id="export" disabled>Tải về ↓</button></div></div>
+<div class="workgrid">
+  <div class="panels">
+    <section class="panel">
+      <div class="row"><h2>Nội dung QR</h2><button id="add">+ Thêm mã</button></div>
+      <label id="sheetBox" hidden>Trang tính<select id="sheet"></select></label>
+      <label>Loại mã<select id="type"><option value="text">Văn bản / mã tài sản</option><option value="url">Đường dẫn</option><option value="wifi">WiFi</option><option value="card">Danh thiếp vCard</option><option value="phone">Điện thoại</option><option value="mail">Email</option></select></label>
+      <label id="contentBox"><span id="dataLabel">Văn bản</span><textarea id="content" spellcheck="false"></textarea></label>
+      <div id="wifi" hidden>
+        <label>Tên mạng (SSID)<input id="ssid" autocomplete="off"></label>
+        <label>Kiểu bảo mật<select id="security"><option value="WPA">WPA / WPA2</option><option>WEP</option><option value="nopass">Mạng mở</option></select></label>
+        <label id="passwordBox">Mật khẩu<input id="password" type="password" autocomplete="off"></label>
+        <label class="check"><input id="hiddenNet" type="checkbox">Mạng ẩn</label>
+        <p class="small note">Ai quét được mã cũng đọc được thông tin kết nối. Chỉ chia sẻ với người được phép.</p>
+      </div>
+      <div id="cardFields" hidden><label>Họ và tên<input id="person"></label><label>Đơn vị<input id="org"></label><label>Chức vụ<input id="role"></label></div>
+      <label id="phoneBox" hidden>Điện thoại<input id="phone" type="tel"></label>
+      <label id="emailBox" hidden>Email<input id="email" type="email"></label>
+      <label>Mã quản lý<input id="code" maxlength="80"></label>
+      <label>Tiêu đề in<input id="title" maxlength="110"></label>
+      <label>Chú thích in<input id="note" maxlength="220"></label>
+      <div class="cluster spaced"><button id="remove" class="danger">Bỏ mã này</button><button id="reset">Danh sách mới</button></div>
+    </section>
+    <section class="panel">
+      <h2>Kiểu tem chung</h2>
+      <label>Bố cục<select id="layout"><option value="asset">Tài sản • 62 × 40 mm</option><option value="device">Thiết bị • 90 × 54 mm</option><option value="folder">Hồ sơ • 48 × 64 mm</option><option value="square">Chỉ mã QR • 44 × 44 mm</option></select></label>
+      <div class="pair"><label>Màu nhấn<input id="color" type="color" value="#155d68"></label><label>Cỡ logo (%)<input type="number" min="8" max="22" value="15" id="logoSize"></label></div>
+      <div class="cluster spaced"><label class="pick">+ Logo<input type="file" id="logo" accept="image/*"></label><button id="clearLogo" disabled>Bỏ logo</button></div>
+      <details><summary>Chuẩn bị Excel và CSV</summary><p class="small">Mỗi dòng là một tem. Dùng cột Loại, Mã, Tiêu đề, Nội dung, Chú thích. Mã là nội dung dự phòng. Với WiFi, dùng SSID, Mật khẩu, Bảo mật, Mạng ẩn. Với danh thiếp, dùng Họ tên, Điện thoại, Email, Đơn vị, Chức vụ. Đặt mã và số điện thoại ở định dạng văn bản.</p></details>
+    </section>
+  </div>
+  <section class="panel pin">
+    <div class="row"><h2 id="summary">Bản xem trước</h2><div class="tabline"><button id="single">Một tem</button><button id="paperView">A4</button></div></div>
+    <div class="stage"><canvas id="labelView"></canvas><b id="problem" hidden></b></div>
+    <div class="toolbar pagebar"><button id="prev">← Trước</button><b id="position"></b><button id="next">Sau →</button></div>
+    <div class="row spaced"><span id="proof" class="badge" role="status"></span><button id="verify">Kiểm tra lại</button></div>
+    <p class="small" id="hint"></p>
+    <div class="section"><div class="row"><h2>Danh sách tem</h2><label class="check"><input type="checkbox" id="onlyBad">Chỉ hiện lỗi</label></div>
+    <div id="list"></div></div>
+  </section>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="sheets.js"></script>
+<script src="print-tools.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
+<script src="qr-labels.js"></script>
+<script src="qr.js"></script>
+</body></html>
