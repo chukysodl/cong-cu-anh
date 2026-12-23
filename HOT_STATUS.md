@@ -1,3 +1,66 @@
+# IMG-07, IMG-08, IMG-09 · 23/12/2026
+
+Nhánh `feat/hot-img07-photo-plan-merge` kế thừa `feat/hot-img04-creative` tại `9df40bcf6d394461f33594da9dd825ce34c1658a`. Đã đọc trạng thái cũ và kiểm tra cây gốc `935927ff38904834659fd051f500338f9a07e181`. Bản làm việc cục bộ khởi tạo từ ZIP nên có lịch sử riêng. Dùng nhánh trên GitHub làm mốc cho lần tiếp theo. Không merge main, không xuất bản.
+
+## Mở bản thử và kiểm kê
+
+Tải ZIP của nhánh, giải nén đủ tệp, mở `index.html` trên Chrome hoặc Edge và chọn một trong ba thẻ ở **Ảnh, sơ đồ và dữ liệu**. Không cần cài thư viện, mở máy chủ hay kết nối Internet. Ba trang mới chặn kết nối mạng bằng CSP và chỉ đọc tệp bạn chọn. Tệp tải về, nội dung yêu thích và dữ liệu trong dự án có thể chứa thông tin cá nhân.
+
+- Giữ IMG-01 tạo ảnh theo mẫu, IMG-02 soạn yêu cầu cơ bản và IMG-03 ảnh thẻ hàng loạt. Thêm đường dẫn sang trình soạn nâng cao từ IMG-02.
+- Giữ IMG-04 với 22 mẫu poster, IMG-05 xử lý ảnh hàng loạt và IMG-06 chụp, chú thích. Tái sử dụng các hàm đọc ảnh, vẽ, co chữ, tạo PDF, ZIP, ghi DPI và ba bố cục từ IMG-04. Phần vẽ sơ đồ có riêng lớp đối tượng SVG để xuất đường cong và ký hiệu dạng vector.
+- Giữ bốn công cụ độc lập gồm tạo ảnh thẻ, chỉnh ảnh ngoài trời, tách chữ ký/con dấu và phục hồi ảnh cũ. Công cụ cũ tải MediaPipe có thể cần mạng. Không đổi mã nguồn bốn trang này.
+
+### IMG-07 · AI Photo Studio
+
+Mở `photo.html`. Chọn phục chế ảnh cũ, ảnh gia đình, chân dung, ảnh thẻ, kỷ yếu, đổi trang phục, đổi nền, mô phỏng tuổi hoặc trang trí sự kiện trường học. Chọn chi tiết cần giữ, phong cách, tỷ lệ và ánh sáng. Thêm nhiều ảnh và chọn vai trò từng ảnh. Dùng đúng thứ tự đó khi đính kèm ảnh ở dịch vụ bên ngoài.
+
+- Sao chép bản đang xem hoặc tải TXT gồm cả tiếng Việt và tiếng Anh. Ghi chú tự nhập tách riêng từng ngôn ngữ, không dịch tự động. Nếu sửa trực tiếp, bản chữ đó được giữ đến khi bấm **Soạn lại theo tùy chọn** để tạo lại hai bản.
+- **Lưu yêu thích** chỉ lưu cặp văn bản trong localStorage của trình duyệt. Tải TXT nếu muốn mang sang máy khác. **Nhập ảnh kết quả** để cắt, xoay, thu phóng, chỉnh sáng, tương phản và tải PNG hoặc JPG. Ảnh nhập để chỉnh được giới hạn cạnh dài 4096 px.
+- Chưa kết nối mô hình, không có nút sinh ảnh giả. `photoRequest()` tạo yêu cầu cùng danh sách File và vai trò. `photoAdapter(provider)` trong `photo-adapter.js` có thuộc tính `available` và phương thức `generate(request, signal)`. Mặc định từ chối tạo ảnh. Nếu tích hợp sau này, provider phải nhận yêu cầu cùng `{signal}` và trả về Blob PNG, JPG hoặc WebP giải mã được. Chỉ gửi khi người dùng chủ động đồng ý, cấu hình lại CSP theo dịch vụ và giữ khóa bí mật ngoài HTML.
+
+### IMG-08 · Vẽ sơ đồ trên ảnh
+
+Mở `plan.html`. Thử **Mẫu** có đường rìa cong nối tới hai trụ cổng hoặc chọn ảnh mặt bằng nền. Nền mặc định khóa, có thể mở khóa và chỉnh độ hiện rõ. Chọn công cụ, kéo từ đầu tới cuối đường hoặc chạm để đặt chữ. Thêm ký hiệu cổng, tường, hàng rào, bàn ghế, ghế, cây, nhà, xe, biển báo và camera.
+
+- Chọn đối tượng trên bản vẽ hoặc danh sách lớp. Kéo chấm xanh để đổi đầu mút hoặc kích thước, chấm cam để uốn cong hoặc xoay. Có căn cạnh, căn giữa, nhân bản, thứ tự, khóa, lưới và bắt điểm. Giữ Alt để bỏ bắt điểm tạm thời. Dùng **Di chuyển** khi phóng to. Hỗ trợ Ctrl+Z, Ctrl+Y, Ctrl+D, Ctrl+S và Delete ngoài ô nhập.
+- Nhãn kích thước nhập thủ công, chưa hiệu chuẩn tỷ lệ địa hình. Lưu và mở lại `.plan.json` có nhúng ảnh nền PNG, cạnh dài tối đa 4500 px. Khi mở giới hạn 160 MB. SVG có thể chứa cả ảnh nền gốc sau khi giảm kích thước, kể cả phần bị che. Không dùng làm công cụ ẩn dữ liệu nhạy cảm.
+- A4 ngang 3508 × 2480 px, A3 ngang 4961 × 3508 px. PNG và PDF ở 300 dpi, PDF là ảnh phẳng. SVG giữ hình và chữ, nhúng ảnh nền. Lưới và nút điều khiển chỉ hiện trong trình chỉnh sửa.
+
+### IMG-09 · Thiết kế hàng loạt từ Excel
+
+Mở `merge.html`. **Thử 100 người** dùng tên giả lập, mã HS001 đến HS100 và bốn hình minh họa luân phiên. **Tải CSV mẫu** chỉ chứa bảng dữ liệu. Chọn giấy khen, giấy mời, thẻ học sinh, thẻ đại biểu, biển tên hoặc chứng nhận.
+
+1. Nhập XLSX hoặc CSV UTF-8 với tiêu đề ở dòng dữ liệu đầu. CSV hỗ trợ dấu phẩy, chấm phẩy, tab và ô trong dấu nháy kép. Với XLSX, chọn trang tính trong **Ghép cột dữ liệu**. Kiểm tra các cột được nhận diện, đổi thủ công nếu cần. Không chạy công thức, chỉ đọc giá trị đã lưu. Giữ mã ở dạng văn bản để tránh mất số 0 đầu. Có hỗ trợ định dạng số như 0000 và một số định dạng ngày thông dụng.
+2. Chọn **Ảnh theo mã** cho hai loại thẻ. Tên tệp trước phần mở rộng phải trùng mã, không phân biệt hoa thường. Mỗi mã dùng một ảnh. Khi đổi bảng hoặc trang tính, ứng dụng bỏ liên kết ảnh cũ. Lọc dòng thiếu tên, trùng mã, thiếu mã hoặc thiếu ảnh trên thẻ. Tệp ảnh được giải mã khi xem hoặc xuất. Thay ảnh lỗi bằng cách nhập lại tệp đúng mã.
+3. Chỉnh dòng chữ trong mẫu, chèn các trường `{{ma}}`, `{{ten}}`, `{{lop}}`, `{{donvi}}`, `{{chucvu}}`, `{{noidung}}`, `{{ngay}}`. Tên dài được co vừa khung. Dùng nút trước/sau hoặc tìm trong danh sách. Có thể sửa riêng từng người trong phiên. Hãy kiểm tra cả nội dung tùy chọn và các dòng bị thu nhỏ trước khi in.
+4. Sửa lỗi hoặc tích **Chỉ xuất người đủ dữ liệu** để bỏ qua dòng lỗi. Bộ lọc tìm kiếm không giới hạn lô xuất. ZIP chứa từng JPG 300 dpi theo mã và tên. PDF mặc định mỗi người một trang đúng khổ mẫu. Với thẻ và biển tên, tùy chọn ghép A4 xếp tối đa 10 thẻ học sinh, 4 thẻ đại biểu hoặc 3 biển tên mỗi tờ. In ở 100%.
+5. Không hỗ trợ XLS nhị phân cũ, bảng mã hóa hoặc mọi định dạng Excel tùy chỉnh. Giới hạn 25 MB mỗi tệp danh sách, 16 MB mỗi phần XML sau giải nén, tối đa khoảng 10.000 dòng và 512 cột. Nên chia lô nhỏ hơn cho máy ít RAM, đặc biệt khi xuất giấy khen A4. PDF không có lớp chữ chọn được.
+
+## Kiểm thử và kết quả
+
+Chạy từ thư mục gốc với Node, Playwright, Chrome, Edge và Python có openpyxl, Pillow, PyMuPDF. Đặt PW trỏ tới gói Playwright nếu cài ngoài node_modules. Dữ liệu kiểm thử đều là giả lập và nằm ngoài kho.
+
+```sh
+python -X utf8 verify-work.py fixtures ../work
+node test-work.cjs chrome ../work
+node test-work.cjs msedge ../work
+python -X utf8 verify-work.py ../work/work-chrome ../work/work-msedge
+node test-creative.cjs chrome ../work
+node test-creative.cjs msedge ../work
+python -X utf8 verify-creative.py ../work/creative-chrome ../work/creative-msedge
+node test-studio.cjs chrome ../work
+node test-studio.cjs msedge ../work
+python -X utf8 verify-exports.py ../work/studio-chrome ../work/studio-msedge
+git diff --check
+git diff --cached --check
+```
+
+- Chrome 159.0.8154.113 và Edge 159.0.4402.78, chế độ ngoại tuyến. Trên ba trang mới và trang chủ, không ghi nhận yêu cầu HTTP(S) hoặc lỗi JavaScript trong bộ thử. Kiểm tra giao diện 1390 × 940, 390 × 830 và 320 × 830, kể cả chạm kéo ký hiệu.
+- IMG-07 đạt 9 chủ đề ở hai ngôn ngữ, nhiều ảnh tham chiếu, vai trò, tùy chọn nhận dạng, yêu thích sau khi tải lại, từ chối sinh ảnh khi thiếu dịch vụ, TXT và PNG/JPG 480 × 480 ở 300 dpi.
+- IMG-08 đạt 10 ký hiệu, kéo, xoay, đổi cỡ, uốn đường, nối điểm, nhân bản, căn, khóa, hoàn tác/làm lại, nền, lưu và mở lại. Kiểm tra SVG bằng trình phân tích XML, kiểm điểm ảnh nền PNG, khổ và ảnh trong PDF A3/A4. Từ chối dự án chứa liên kết ảnh ngoài.
+- IMG-09 đạt XLSX nhiều trang, chuỗi dùng chung và nội tuyến, mã 0007, ngày, tên có dấu dài, CSV có dấu nháy và xuống dòng, ghép ảnh không phân biệt hoa thường, mã trùng, dòng thiếu, tệp hỏng và sửa lỗi. Đối chiếu 100 mã và tên CSV, CRC và ảnh JPG trong ZIP với ảnh nhúng trên từng trang PDF. Kiểm đủ 100 vị trí trên PDF ghép 10 trang A4.
+- Bộ kiểm thử IMG-01 đến IMG-06 và kiểm tra tệp xuất đều đạt trên hai trình duyệt. Mở lại bốn công cụ cũ, chưa kiểm thử sâu mô hình cũ. Chưa thử điện thoại thật, in giấy, quyền clipboard thực tế, máy ít RAM hoặc nhà cung cấp AI. Ưu tiên kiểm tra các điểm này trong phiên sau. Đọc trạng thái và đối chiếu nhánh trước khi sửa.
+
 # IMG-04, IMG-05, IMG-06 · 23/12/2026
 
 Nhánh `feat/hot-img04-creative` kế thừa `feat/hot-img01-studio` tại `a6e7fb14a6fcff7033d01187dd721de662e58d51`. Đã đọc báo cáo bên dưới và xác nhận cây gốc `da01e6a196086f3e7c62d0814d651a200304d6ff`. Bản làm việc trên máy có lịch sử riêng vì tạo từ ZIP. Khi tiếp tục, lấy nhánh mới trên GitHub và đối chiếu cây mã nguồn. Không merge main, không xuất bản.

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>AI Photo Studio · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+</head>
+<body class="desk work photo">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="photo.html" aria-current="page">AI Photo Studio</a><a href="plan.html" >Vẽ sơ đồ</a><a href="merge.html" >Ghép dữ liệu</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <div><h1>AI Photo Studio</h1><p class="lead">Soạn yêu cầu bằng hai ngôn ngữ, sau đó nhập ảnh đã tạo để chỉnh tiếp.</p></div>
+  <div class="flex"><a href="phuc_hoi_anh_cu.html">Phục hồi ảnh cũ</a><button id="toEdit">Chỉnh ảnh kết quả ↓</button></div>
+</div>
+<div class="workgrid">
+  <section id="settings" class="panel">
+    <h2>Chọn mục đích</h2>
+    <div class="options spaced" id="presets"></div>
+    <div class="accent spaced">
+      <div class="pair"><label>Phong cách<select id="style"></select></label>
+      <label>Khung hình<select id="ratio"><option>Giữ tỷ lệ gốc</option><option>3:4</option><option>2:3</option><option>4:5</option><option>1:1</option><option>16:9</option><option>9:16</option></select></label></div>
+      <label>Ánh sáng<select id="light"></select></label>
+      <label id="detailBox"><span id="detailLabel"></span><select id="detail"></select></label>
+      <label id="ageBox" hidden>Độ tuổi mô phỏng<input type="number" min="1" max="100" value="60" id="age"></label>
+    </div>
+    <div class="section" id="preserve"><h2>Chi tiết cần giữ nguyên</h2>
+      <div class="pair">
+        <label class="check"><input type="checkbox" id="face" checked>Khuôn mặt</label>
+        <label class="check"><input type="checkbox" id="body" checked>Vóc dáng</label>
+        <label class="check"><input type="checkbox" id="expression" checked>Biểu cảm</label>
+        <label class="check"><input type="checkbox" id="marks" checked>Dấu nhận dạng</label>
+      </div>
+    </div>
+    <div class="section"><div class="row"><h2>Ảnh tham chiếu</h2><label class="pick">+ Thêm ảnh<input id="references" type="file" accept="image/*" multiple></label></div>
+      <div id="refs"></div>
+      <p class="small">Chọn vai trò cho từng ảnh. Khi dùng công cụ AI bên ngoài, đính kèm ảnh theo đúng thứ tự. Sao chép chỉ lấy phần chữ.</p>
+    </div>
+    <details><summary>Chỉ dẫn bổ sung</summary>
+      <p>Mỗi ghi chú đi vào bản tương ứng. Văn bản tự nhập không được dịch tự động.</p>
+      <label>Tiếng Việt<textarea id="extraVi" placeholder="Ví dụ, giữ nguyên dòng chữ trên biển hiệu"></textarea></label>
+      <label>Tiếng Anh<textarea id="extraEn" lang="en" placeholder="Keep the original lettering on the sign"></textarea></label>
+    </details>
+  </section>
+  <div class="prompts">
+    <section class="panel">
+      <div class="row"><h2>Yêu cầu hoàn chỉnh</h2><div class="tabline"><button id="vi">Tiếng Việt</button><button id="en">English</button></div></div>
+      <textarea id="prompt" aria-label="Nội dung yêu cầu" rows="11"></textarea>
+      <div class="row small"><span id="length"></span><button id="reset">Soạn lại theo tùy chọn</button></div>
+      <div class="cluster spaced">
+        <button class="primary" id="copyPrompt">Sao chép</button><button id="saveText">Tải TXT song ngữ</button>
+        <button id="favorite">☆ Lưu yêu thích</button>
+      </div>
+      <p class="note" id="service">Chưa kết nối mô hình tạo ảnh. Dùng nội dung này trong dịch vụ AI bạn chọn. Ảnh tham chiếu chỉ nằm trên thiết bị.</p>
+      <details id="favorites"><summary id="favCount">Bộ yêu thích</summary><p class="small">Chỉ lưu hai bản chữ trên trình duyệt này, không lưu ảnh. Mở một bản để sửa hoặc sao chép.</p><div id="favs"></div></details>
+    </section>
+    <section class="panel" id="edit">
+      <div class="row"><h2>Chỉnh ảnh kết quả</h2><label class="pick">Nhập ảnh kết quả<input id="result" type="file" accept="image/*"></label></div>
+      <p>Thả ảnh vào đây để cắt, xoay và cân chỉnh ánh sáng.</p>
+      <div id="adjust" hidden>
+        <div class="stage"><canvas id="resultView"></canvas></div>
+        <div class="row"><span id="dims" class="small"></span><button id="rotate">Xoay 90°</button><button id="restore">Đặt lại</button></div>
+        <div id="sliders" class="pair">
+          <label>Tỷ lệ cắt<select id="crop"><option value="">Gốc</option><option>3:4</option><option>2:3</option><option>1:1</option><option>16:9</option><option>4:5</option></select></label>
+          <label>Thu phóng<input type="range" min="100" max="300" value="100" id="zoom"></label>
+          <label>Ngang<input type="range" value="50" id="panX"></label><label>Dọc<input type="range" value="50" id="panY"></label>
+          <label>Độ sáng<input type="range" min="40" max="160" value="100" id="brightness"></label>
+          <label>Tương phản<input type="range" min="40" max="160" value="100" id="contrast"></label>
+        </div>
+        <div class="cluster spaced"><button id="png" class="primary">Tải PNG</button><button id="jpg">Tải JPG</button></div>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="photo-prompts.js"></script>
+<script src="photo-adapter.js"></script>
+<script src="photo.js"></script>
+</body></html>

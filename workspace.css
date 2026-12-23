@@ -1,0 +1,106 @@
+.work main,.work .bar{width:min(1450px,95%)}
+.work .heading h1{letter-spacing:-.8px}
+.work .panel{box-shadow:0 3px 12px #23326406;padding:18px}
+.work button,.work .pick{font-size:14px}
+.work :is(button,.pick){transition:background-color .14s,border-color .14s}
+.work h2{letter-spacing:-.25px;font-size:17px}
+.work .lead{margin:4px 0 0;color:#5b6c86;font-size:14px}
+.work .row{flex-wrap:wrap;gap:7px}
+.work .row select,.work .flex select{width:auto;max-width:100%;margin:0}
+.work .small{font-size:13px}
+.work .workgrid{display:grid;grid-template-columns:minmax(290px,355px) minmax(0,1fr);align-items:start;gap:16px}
+.work .threeCol{display:grid;grid-template-columns:234px minmax(0,1fr) 292px;gap:12px;align-items:start}
+.work .threeCol>.panel:not(.pin){max-height:calc(100svh - 170px);overflow:auto;scrollbar-width:thin}
+.work .toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.work .toolbar button{min-height:38px;padding:6px 10px}
+.work button[aria-pressed=true]{background:#e8edff;border-color:#405fe0;color:#243dbe}
+.work label.check{margin:8px 0;font-weight:500}
+.work .tabline{display:flex;gap:3px;background:#eff2f8;padding:4px;border-radius:12px}
+.work .tabline button{flex:1;min-height:34px;padding:5px 10px;border:0;color:#495a74;background:transparent}
+.work .tabline button[aria-pressed=true]{background:#fff;color:#2448ce;box-shadow:0 1px 6px #1c35651c}
+.work .section{border-top:1px solid var(--line);padding-top:13px;margin-top:13px}
+.work .badge{color:#225d54;background:#e6f6ef;border-radius:8px;font-size:13px;font-weight:600;padding:6px 10px}
+.work .accent{background:linear-gradient(130deg,#f6f8ff,#ebf0ff);padding:14px;border:1px solid #e1e6fc;border-radius:13px}
+.work .panel p{overflow-wrap:anywhere}
+.work .panel :is(input,textarea,select){font-size:15px}
+.work :disabled{cursor:not-allowed}
+.work .spaced{margin-top:12px}
+.work textarea{min-height:76px}
+.work .empty{padding:18px;color:var(--muted);text-align:center}
+.work .note{padding:11px 14px;background:#eff5ff;color:#2f4c7f;border-radius:10px}
+.work :is(.options,.pair,.triple)>*{min-width:0}
+.work .options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.work .options button{padding:8px 6px;font-size:13px}
+.work .rail{align-items:stretch}
+.photo .workgrid{grid-template-columns:minmax(360px, .85fr) minmax(0,1.15fr)}
+.photo #prompt{line-height:1.65;font-size:16px;min-height:290px;margin:13px 0;padding:15px;color:#162c51}
+.photo #refs>div{display:flex;align-items:center;gap:8px;margin-top:9px}
+.photo #refs select{margin:0;flex:1}
+.photo #refs canvas{width:59px;height:59px;object-fit:cover;border-radius:8px}
+.photo #favs{display:grid;gap:6px}
+.photo #favs button:first-child{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:left}
+.photo #edit .stage{height:43vh}
+.photo #edit canvas{touch-action:auto}
+.photo .prompts{margin:0;display:grid;gap:15px}
+.plan #mapArea{position:relative;display:flex;align-items:center;justify-content:center;height:clamp(375px,60svh,900px);background:#e6ebf4;margin:12px 0;border-radius:12px;overflow:hidden;padding:12px}
+.plan #paperBox{position:relative;box-shadow:0 3px 13px #213e6222;line-height:0;max-width:100%;max-height:100%}
+.plan #paperBox>svg{background:white;padding:0;width:100%;height:100%;border-radius:0;stroke:none;fill:none;touch-action:none;cursor:crosshair;overflow:hidden}
+.plan .options button{display:flex;align-items:center;flex-direction:column;gap:3px}
+.plan .options svg{width:45px;height:30px;background:none;padding:0;border-radius:0}
+.plan #layers button{font-size:13px}
+.plan #stock{grid-template-columns:1fr 1fr}
+.plan .properties input[type=color]{height:39px}
+.plan .toolbar label{margin:0}
+.plan .toolbar select{width:auto;margin:0}
+.plan #paletteTools button{min-height:35px}
+.plan #mapArea:fullscreen{height:100%;padding:20px}
+.merge #records button,.merge #records span{min-width:0}
+.merge #personTitle,.merge #texts,.merge #records button{overflow-wrap:anywhere}
+.merge #texts textarea{min-height:54px;font-size:14px}
+.merge #tokens button{font-size:12px;min-height:30px;padding:4px}
+.merge #records{max-height:365px;overflow:auto;scrollbar-width:thin;display:grid;gap:5px}
+.merge #records button{text-align:left;display:grid;grid-template-columns:1fr auto;gap:5px;align-items:center}
+.merge #records span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.merge #records em{font-style:normal;font-size:12px;color:#ae3a15}
+.merge #samples button{white-space:normal;max-width:146px;min-width:115px}
+.merge #samples canvas{width:120px;height:74px}
+.merge .stage{height:clamp(300px,44svh,600px)}
+.merge .stage canvas{touch-action:auto;padding:0}
+.merge #fields label:nth-child(2),.merge #fields label:nth-child(6){grid-column:1/-1}
+.merge #fields label:first-child{grid-column:1/-1}
+.merge #position{font-variant-numeric:tabular-nums}
+.merge #stats{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.merge #stats span{padding:6px 8px;background:#eef3fb;color:#40587a;font-size:13px;border-radius:7px}
+.merge #stats .bad{color:#a33513;background:#ffede4}
+.merge #samples{display:grid;grid-template-columns:1fr 1fr}
+.merge #samples button{min-width:0;font-size:12px;padding:6px 2px}
+.merge #samples canvas{width:100%;height:62px}
+@media(max-width:1100px){
+ .work .threeCol{grid-template-columns:minmax(0,1fr) 292px}
+ .work .threeCol>.panel:first-child{grid-column:1/-1;max-height:none}
+ .plan #stock,.merge #samples{display:flex;gap:5px;overflow:auto}
+ .plan #stock button{min-width:77px}
+ .merge #samples button{min-width:115px}
+ .work .threeCol>.panel:nth-child(3){max-height:none}
+ .plan #mapArea{height:48svh}
+}
+@media(max-width:760px){
+ .work .panel{padding:12px}
+ .work .threeCol,.work .workgrid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .work .pin{position:static}
+ .work .heading{gap:8px}
+ .work .panel :is(input,textarea,select){font-size:16px}
+ .work .toolbar button,.work button,.work .pick{font-size:13px;padding:7px}
+ .work .bar nav a{font-size:12px}
+ .work .lead{font-size:13px}
+ .photo .options{grid-template-columns:repeat(3,1fr)}
+ .photo .options button{font-size:12px}
+ .photo #prompt{font-size:15px}
+ .plan #mapArea{height:37svh;min-height:216px;padding:5px}
+ .plan .threeCol .pin{position:sticky;top:0;z-index:2}
+ .plan .threeCol:has(input:not([type=range]):focus) .pin{position:static}
+ .plan .panel.pin .small{font-size:12px}
+ .merge .stage{height:36svh}
+ .merge #records{max-height:245px}
+}
+@media(max-height:680px){.plan .threeCol .pin{position:static}}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; style-src 'self' 'unsafe-inline'">
+<title>Thiết kế hàng loạt từ Excel · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+</head>
+<body class="desk work merge">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="photo.html" >AI Photo Studio</a><a href="plan.html" >Vẽ sơ đồ</a><a href="merge.html" aria-current="page">Ghép dữ liệu</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <div><h1>Thiết kế hàng loạt từ Excel</h1><p class="lead">Chọn mẫu, ghép danh sách và kiểm tra từng bản trước khi in.</p></div>
+  <div class="toolbar">
+    <button id="demo">Thử 100 người</button><button id="csv">Tải CSV mẫu</button>
+    <label class="pick">+ Excel / CSV<input id="sheetFile" type="file" accept=".xlsx,.csv"></label>
+    <label class="pick">+ Ảnh theo mã<input id="faces" type="file" multiple accept="image/*"></label>
+  </div>
+</div>
+<div class="threeCol">
+  <aside class="panel">
+    <h2>Chọn mẫu</h2>
+    <div id="samples" class="rail spaced"></div>
+    <details id="custom"><summary>Chỉnh nội dung mẫu</summary>
+      <p class="small">Đặt mã cột vào dòng chữ. Có thể thay mã bằng nội dung chung cho mọi người.</p>
+      <div class="toolbar" id="tokens"></div>
+      <div id="texts"></div><button class="wide spaced" id="restore">Khôi phục mẫu</button>
+    </details>
+    <details id="mapping"><summary>Ghép cột dữ liệu</summary>
+      <label id="sheetLabel" hidden>Trang tính<select id="sheet"></select></label>
+      <p class="small">Đổi cột sẽ đọc lại trường đó từ bảng gốc.</p><div id="columns"></div>
+    </details>
+    <p class="small">Dùng XLSX hoặc CSV UTF-8. Dòng đầu là tên cột. Đặt tên ảnh trùng mã, ví dụ HS001.jpg. Khi đổi danh sách, hãy nhập lại ảnh.</p>
+  </aside>
+  <section class="panel pin">
+    <div class="row"><h2 id="designName"></h2><span class="badge" id="size"></span></div>
+    <div class="stage"><canvas id="preview" aria-label="Bản xem trước"></canvas></div>
+    <div class="row"><button id="prev">← Trước</button><b id="position"></b><button id="next">Sau →</button></div>
+    <p class="warn small" id="warning" role="status"></p>
+    <details id="correction"><summary id="personTitle">Sửa dữ liệu người này</summary>
+      <div class="pair" id="fields"></div><p class="small">Thay đổi chỉ áp dụng trong phiên này. File gốc được giữ nguyên.</p>
+    </details>
+    <div class="section">
+      <div class="row"><b id="total"></b><div class="toolbar"><button id="zip">ZIP từng JPG</button><button id="pdf" class="primary">Tải PDF ↓</button></div></div>
+      <label class="check" id="skipLabel" hidden><input type="checkbox" id="skip">Chỉ xuất người đủ dữ liệu</label>
+      <label class="check" id="packLabel" hidden><input type="checkbox" id="pack"><span id="packText"></span></label>
+      <p class="small" id="printHint"></p>
+    </div>
+  </section>
+  <aside class="panel">
+    <div class="row"><h2>Danh sách</h2><span class="badge" id="count"></span></div>
+    <p id="source" class="note small"></p>
+    <div id="stats"></div>
+    <input type="search" id="search" aria-label="Tìm tên hoặc mã" placeholder="Tìm tên hoặc mã…">
+    <label class="check"><input type="checkbox" id="issues">Chỉ hiện dòng cần sửa</label>
+    <div id="records"></div>
+  </aside>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="templates.js"></script>
+<script src="paint.js"></script>
+<script src="sheets.js"></script>
+<script src="merge-designs.js"></script>
+<script src="merge.js"></script>
+</body></html>
