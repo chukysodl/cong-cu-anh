@@ -21,7 +21,7 @@ Nhánh `feat/hot-img17-pro-restore-portrait` kế thừa `feat/hot-img13-photo-c
 - ComfyUI chặn trang mở từ tệp. `mo-cung-comfyui.bat` mở trang tại 127.0.0.1:8770 và chuyển tiếp một số đường dẫn cần thiết. Chỉ nghe trên máy này, từ chối trang lạ. Cần Python 3.
 - Không tải mô hình, không có khóa API trong mã.
 
-**Trạng thái thử thật: CHƯA XONG.** Với ComfyUI 0.49.0 thật đã xác nhận kết nối, danh sách mô hình và hủy đúng việc. Sửa cả ảnh và sửa theo mặt nạ đang chờ hàng đợi, chưa kết luận.
+**Đã thử với ComfyUI 0.49.0 thật** (RTX 3060 12 GB, `DreamShaperXL_Turbo_v2_1`), không phải máy chủ giả, bằng `test-comfy-real.cjs` trên Chrome và Edge: danh sách mô hình, tiến trình 8 bước, sửa cả ảnh, sửa trong mặt nạ (ngoài vùng đổi 0/255), báo lỗi 400 và hủy khi đang chạy đều đạt. Hủy khi đang xếp sau một việc khác cũng đạt trên Chrome, việc kia không bị ngắt. Mỗi ảnh khoảng 10 giây khi mô hình đã nạp, lần nạp đầu gần 3 phút. Chưa thử SDXL gốc, SD 1.5 và workflow tự nạp chạy ra ảnh. Sửa cả ảnh ở mức 40 có làm đổi nét mặt (thêm má hồng), nên cần so lại khuôn mặt.
 
 ### IMG-19 · Studio chân dung (`portrait.html`, `portrait-engine.js`)
 

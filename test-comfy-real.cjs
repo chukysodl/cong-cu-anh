@@ -37,9 +37,14 @@ const get=p=>fetch(comfy+p).then(r=>r.json());
     // Hủy khi còn chờ hoặc vừa chạy: việc khác trên máy chủ phải còn nguyên.
     const before=await get('/queue'),others=[...before.queue_running,...before.queue_pending].map(v=>v[1]);
     await click('#generate');await p.waitForFunction(()=>/chờ|nạp|bước|chuẩn bị/i.test(document.getElementById('message').textContent),null,{timeout:60000});
-    await click('#stop');await ready();await p.waitForTimeout(1500);
-    const later=await get('/queue'),now=[...later.queue_running,...later.queue_pending],mine=now.filter(v=>JSON.stringify(v).includes('cong-cu-anh'));
+    await click('#stop');await ready();
+    // ComfyUI chỉ dừng ở ranh giới giữa hai nút hoặc hai bước, nên đang nạp mô hình thì phải chờ nạp xong.
+    const from=Date.now();let now,mine;
+    do{await p.waitForTimeout(1000);const later=await get('/queue');now=[...later.queue_running,...later.queue_pending];mine=now.filter(v=>JSON.stringify(v).includes('cong-cu-anh'));}while(mine.length&&Date.now()-from<90000);
     assert.equal(mine.length,0,'việc đã hủy vẫn còn trong hàng đợi');
+    const done=Object.values(await get('/history?max_items=8')).filter(v=>JSON.stringify(v.prompt).includes('cong-cu-anh')).at(-1);
+    if(done)assert.ok(done.status.messages.some(m=>m[0]==='execution_interrupted'),'việc của trang chạy hết thay vì dừng');
+    console.log('  dừng sau '+Math.round((Date.now()-from)/1000)+' giây, '+(done?'ComfyUI ghi là bị ngắt':'rút khỏi hàng đợi khi chưa chạy'));
     for(const id of others){
       if(now.some(v=>v[1]===id))continue;
       const h=(await get('/history/'+id))[id];
@@ -70,7 +75,7 @@ const get=p=>fetch(comfy+p).then(r=>r.json());
     console.log('PASS inpainting, trong vùng đổi '+diff.inside.toFixed(1)+'/255, ngoài vùng đổi 0, '+diff.size.join('×')+' px, '+Math.round((Date.now()-t)/1000)+' giây');
     // Lỗi thật từ máy chủ phải hiện thành lỗi, không thành ảnh.
     await p.setInputFiles('#workflow',{name:'sai.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify({1:{class_type:'LoadImage',inputs:{image:'%image%'}},2:{class_type:'NutKhongCo',inputs:{x:['1',0]}}}))});
-    await ready();await click('#generate');await ready();
+    await ready();await ev(()=>showTab('ai'));await p.uncheck('#sendMask');await click('#generate');await ready();
     assert.match(await p.textContent('#status'),/lỗi 400/);assert.equal(await ev(()=>project.versions.length),2);console.log('PASS báo đúng lỗi thật: '+await p.textContent('#status'));
     await p.screenshot({path:path.join(out,'page.png')});
     assert.ok([...notes].some(n=>/bước/.test(n)),'không nhận được tiến trình từng bước');assert.deepEqual(errors,[]);
