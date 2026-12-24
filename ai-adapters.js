@@ -23,7 +23,10 @@ async function localFetch(url,options={},signal){
     if(signal?.aborted)throw Error('Đã dừng yêu cầu.');
     throw Error('Không kết nối được máy chủ. Kiểm tra dịch vụ đang chạy, đúng cổng và đã cho phép CORS từ trang này.');
   }
-  if(!res.ok)throw Error('Máy chủ cục bộ báo lỗi '+res.status+'. '+(await res.text().catch(()=>'')).replace(/\s+/g,' ').slice(0,160));
+  if(!res.ok){
+    const text=await res.text().catch(()=>'');
+    throw Error('Máy chủ cục bộ báo lỗi '+res.status+'. '+(comfyErrors(text)||text.replace(/\s+/g,' ').slice(0,160)));
+  }
   return res;
 }
 const jsonBody=(data,headers={})=>({method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(data)});
@@ -92,27 +95,42 @@ const aiAdapters=Object.freeze([
       if(ctx.model)body.override_settings={sd_model_checkpoint:ctx.model};
       const stop=()=>fetch(ctx.base+'/sdapi/v1/interrupt',{method:'POST',credentials:'omit'}).catch(()=>{});
       signal?.addEventListener('abort',stop,{once:true});
+      let live=true;
+      if(ctx.onProgress)(async()=>{
+        while(live){
+          await new Promise(r=>setTimeout(r,1000));
+          if(!live)return;
+          const s=await fetch(ctx.base+'/sdapi/v1/progress?skip_current_image=true',{credentials:'omit',cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
+          if(live&&s?.state?.sampling_steps)ctx.onProgress({text:'Đang tạo ảnh',value:s.state.sampling_step,max:s.state.sampling_steps});
+        }
+      })();
       try{
         const data=await (await localFetch(ctx.base+'/sdapi/v1/img2img',jsonBody(body),signal)).json();
         return imageFrom64(data?.images?.[0]);
-      }finally{signal?.removeEventListener('abort',stop);}
+      }finally{live=false;signal?.removeEventListener('abort',stop);}
     }
   },
   {
     id:'comfy',name:'ComfyUI (cục bộ)',kind:'local',address:'http://127.0.0.1:8188',maxImages:8,mask:true,workflow:true,
-    setup:'Chạy ComfyUI với --enable-cors-header. Nạp workflow lưu ở dạng API. Đặt %prompt%, %negative%, %image%, %image2%, %mask%, %seed%, %width%, %height%, %strength% vào các ô tương ứng.',
+    setup:'Mở trang này bằng mo-cung-comfyui.bat trong thư mục công cụ, hoặc chạy ComfyUI với --enable-cors-header. Có sẵn quy trình sửa cả ảnh và sửa theo mặt nạ cho checkpoint SD 1.5, SDXL đã có trong máy. Với mô hình khác, nạp workflow dạng API và đặt %prompt%, %negative%, %image%, %image2%, %mask%, %seed%, %width%, %height%, %strength% vào các ô tương ứng.',
     async probe(ctx,signal){
       const s=await (await localFetch(ctx.base+'/system_stats',{},signal)).json();
       if(!s?.system)throw Error('Địa chỉ này không trả lời như ComfyUI.');
-      return {models:[]};
+      const [models,queue]=await Promise.all([
+        localFetch(ctx.base+'/models/checkpoints',{},signal).then(r=>r.json()).catch(()=>[]),
+        localFetch(ctx.base+'/queue',{},signal).then(r=>r.json()).catch(()=>({}))]);
+      const d=s.devices?.[0],busy=(queue.queue_running?.length||0)+(queue.queue_pending?.length||0);
+      return {models:Array.isArray(models)?models.filter(m=>typeof m==='string'):[],
+        note:['ComfyUI '+(s.system.comfyui_version||''),d?String(d.name||'').replace(/^cuda:\d+ | : .*$/g,'')+', trống '+(d.vram_free/2**30).toFixed(1)+' / '+(d.vram_total/2**30).toFixed(1)+' GB':'',busy?'đang có '+busy+' việc trong hàng đợi':'đang rảnh'].filter(Boolean).join(' • ')};
     },
     async generate(req,ctx,signal){
-      if(!ctx.workflow)throw Error('Hãy nạp workflow ComfyUI dạng API trước.');
-      const text=JSON.stringify(ctx.workflow),values={'%prompt%':req.promptEn,'%negative%':req.negative,'%seed%':req.seed<0?Math.floor(Math.random()*2**31):req.seed,
+      const flow=ctx.workflow||(ctx.model?comfyBuiltIn(ctx.model,!!req.mask,ctx.steps):null);
+      if(!flow)throw Error('Hãy chọn mô hình hoặc nạp workflow ComfyUI dạng API trước.');
+      const run=Math.random().toString(36).slice(2,8),report=ctx.onProgress||(()=>{}),text=JSON.stringify(flow),values={'%prompt%':req.promptEn,'%negative%':req.negative,'%seed%':req.seed<0?Math.floor(Math.random()*2**31):req.seed,
         '%width%':req.width,'%height%':req.height,'%strength%':req.strength};
       if(!text.includes('%image%'))throw Error('Workflow thiếu %image% nên ảnh gốc sẽ không được dùng.');
       const upload=async(file,name)=>{
-        const form=new FormData();form.append('image',file,name);form.append('overwrite','true');
+        const form=new FormData();form.append('image',file,name);form.append('subfolder','cong-cu-anh');form.append('overwrite','true');
         const r=await (await localFetch(ctx.base+'/upload/image',{method:'POST',body:form},signal)).json();
         if(!r?.name)throw Error('ComfyUI không nhận ảnh.');
         return (r.subfolder?r.subfolder+'/':'')+r.name;
@@ -120,32 +138,58 @@ const aiAdapters=Object.freeze([
       const names=fileNames(req);
       for(const [i,image] of req.images.entries()){
         const token=i?'%image'+(i+1)+'%':'%image%';
-        if(text.includes(token))values[token]=await upload(image.file,'cca-'+names[i]);
+        if(text.includes(token))values[token]=await upload(image.file,'cca-'+names[i].replace(/(\.\w+)$/,'-'+run+'$1'));
       }
       if(text.includes('%mask%')){
         if(!req.mask)throw Error('Workflow cần mặt nạ. Hãy khoanh vùng và bật gửi mặt nạ.');
-        values['%mask%']=await upload(req.mask,'cca-mask.png');
+        values['%mask%']=await upload(req.mask,'cca-mask-'+run+'.png');
       }
       const missing=[...text.matchAll(/%image\d*%/g)].find(m=>!(m[0] in values));
       if(missing)throw Error('Workflow cần '+missing[0]+' nhưng chưa có đủ ảnh tham chiếu.');
       const fill=v=>typeof v==='string'?(v in values?values[v]:v.replace(/%(prompt|negative)%/g,m=>values[m])):
         Array.isArray(v)?v.map(fill):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,fill(x)])):v;
-      const {prompt_id:id}=await (await localFetch(ctx.base+'/prompt',jsonBody({prompt:fill(ctx.workflow)}),signal)).json();
-      if(!id)throw Error('ComfyUI không nhận workflow.');
-      const stop=()=>fetch(ctx.base+'/interrupt',{method:'POST',credentials:'omit'}).catch(()=>{});
+      const client='cong-cu-anh-'+run;
+      let id='',steps=null,started=false,failure='';
+      const close=ctx.watch===false?()=>{}:comfyWatch(ctx.base,client,({type,data})=>{
+        if(!id||data?.prompt_id!==id)return;
+        if(type==='execution_start'||type==='executing')started=true;
+        if(type==='progress'){steps=data;report({text:'Đang tạo ảnh, bước',value:data.value,max:data.max});}
+        else if(type==='executing'&&data.node){const c=flow[data.node]?.class_type||'';if(!steps||steps.value>=steps.max)report({text:/Loader/.test(c)?'Đang nạp mô hình':/Decode/.test(c)?'Đang dựng điểm ảnh':'Đang chuẩn bị'});}
+        else if(type==='execution_error')failure=String(data.exception_message||'').trim().slice(0,220);
+      });
+      const stop=()=>{if(id)comfyCancel(ctx.base,id);};
       signal?.addEventListener('abort',stop,{once:true});
       try{
+        // Không gắn tín hiệu dừng vào lúc gửi để luôn biết mã việc cần hủy.
+        id=(await (await localFetch(ctx.base+'/prompt',jsonBody({prompt:fill(flow),client_id:client}))).json()).prompt_id;
+        if(!id)throw Error('ComfyUI không nhận workflow.');
+        if(signal?.aborted){await comfyCancel(ctx.base,id);throw Error('Đã dừng yêu cầu.');}
+        let lost=0;
         for(;;){
           await pause(ctx.poll??1000,signal);
           const item=(await (await localFetch(ctx.base+'/history/'+encodeURIComponent(id),{},signal)).json())?.[id];
-          if(!item)continue;
-          if(item.status?.status_str==='error')throw Error('Workflow ComfyUI báo lỗi. Xem cửa sổ ComfyUI để biết chi tiết.');
+          if(!item){
+            if(!started){
+              const q=await fetch(ctx.base+'/queue',{credentials:'omit',cache:'no-store',signal}).then(r=>r.ok?r.json():null).catch(()=>null);
+              if(Array.isArray(q?.queue_running)){
+                const waiting=(q.queue_pending||[]).sort((a,b)=>a[0]-b[0]).findIndex(v=>v[1]===id);
+                if(q.queue_running.some(v=>v[1]===id)){started=true;lost=0;}
+                else if(waiting>=0){lost=0;report({text:'Đang chờ, còn '+(waiting+q.queue_running.length)+' việc phía trước'});}
+                else if(++lost>5)throw Error('ComfyUI đã bỏ việc này khỏi hàng đợi.');
+              }
+            }
+            continue;
+          }
+          if(item.status?.status_str==='error'){
+            const cut=(item.status.messages||[]).some(m=>m[0]==='execution_interrupted'),why=failure||(item.status.messages||[]).find(m=>m[0]==='execution_error')?.[1]?.exception_message;
+            throw Error(cut?'Việc này đã bị dừng trong ComfyUI.':'ComfyUI báo lỗi: '+String(why||'xem cửa sổ ComfyUI').trim().slice(0,220));
+          }
           const all=Object.values(item.outputs||{}).flatMap(o=>o.images||[]),image=all.find(o=>o.type==='output')||all[0];
           if(!image)throw Error('Workflow đã chạy xong nhưng không có ảnh đầu ra.');
           const q=new URLSearchParams({filename:image.filename,subfolder:image.subfolder||'',type:image.type||'output'});
           return (await localFetch(ctx.base+'/view?'+q,{},signal)).blob();
         }
-      }finally{signal?.removeEventListener('abort',stop);}
+      }finally{close();signal?.removeEventListener('abort',stop);}
     }
   },
   {

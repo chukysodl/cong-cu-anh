@@ -1,3 +1,56 @@
+# IMG-17, IMG-18, IMG-19, IMG-20 · 24/12/2026
+
+Nhánh `feat/hot-img17-pro-restore-portrait` kế thừa `feat/hot-img13-photo-creative-studio` tại `d9ab4f1`. Không merge main, không xuất bản. Các trang và bộ thử IMG-01 đến IMG-16 giữ nguyên chức năng. Bốn công cụ độc lập (`tao_anh_the.html`, `chinh_anh_ngoai_troi.html`, `phuc_hoi_anh_cu.html`, `tach_chu_ky_con_dau.html`) không sửa.
+
+## Dùng thử
+
+`python -X utf8 dong-goi.py <thư mục đích>` tạo `cong-cu-anh-ngoai-tuyen.zip`. Giải nén toàn bộ, mở `index.html`, gõ việc cần làm vào ô tìm kiếm.
+
+### IMG-17 · Phục chế nâng cao (`restore.html#nang-cao`, `restore-advanced.js`, `restore-plus.js`)
+
+- Mỗi thao tác tạo một phiên bản mới, hoàn tác được. Ảnh gốc không đổi. Có thể giữ khuôn mặt đã khoanh theo bản đang xem.
+- Khử nhiễu tự đo mức nhiễu. Khử mờ có kiểu lệch nét và rung tay. Cân trắng tự động hoặc chấm điểm xám.
+- Ảnh chụp lại: nắn bốn góc, chọn tỷ lệ, làm đều ánh sáng. Ảnh chụp ban đầu nằm trong dự án, nguyên từng byte.
+- Giảm lóa, vá theo mặt nạ bằng cọ, bầu dục, vẽ tự do hoặc nạp mặt nạ PNG. So trước, sau, khác biệt theo từng vùng hoặc chín ô.
+- `viet-font.js` thay phông thiếu dấu (Georgia, Segoe Print, Arial 800–900…) bằng phông đủ chữ có sẵn trên máy khi vẽ. Không tải phông.
+
+### IMG-18 · AI chạy trên máy (`comfy-flow.js`, `ai-adapters.js`, `mo-cung-comfyui.py`)
+
+- ComfyUI: đọc danh sách checkpoint, bộ nhớ, hàng đợi. Có sẵn quy trình sửa cả ảnh và sửa trong mặt nạ, vẫn nạp được workflow riêng. Trang ghép lại nên ngoài mặt nạ giữ nguyên điểm ảnh đã gửi.
+- Tiến trình từng bước qua WebSocket, vị trí hàng đợi, lỗi thật từ máy chủ. Nút Dừng chỉ hủy đúng việc của trang, không gửi lệnh ngắt chung.
+- ComfyUI chặn trang mở từ tệp. `mo-cung-comfyui.bat` mở trang tại 127.0.0.1:8770 và chuyển tiếp một số đường dẫn cần thiết. Chỉ nghe trên máy này, từ chối trang lạ. Cần Python 3.
+- Không tải mô hình, không có khóa API trong mã.
+
+**Trạng thái thử thật: CHƯA XONG.** Với ComfyUI 0.49.0 thật đã xác nhận kết nối, danh sách mô hình và hủy đúng việc. Sửa cả ảnh và sửa theo mặt nạ đang chờ hàng đợi, chưa kết luận.
+
+### IMG-19 · Studio chân dung (`portrait.html`, `portrait-engine.js`)
+
+- Bốn mốc mắt, đỉnh đầu, cằm. Vị trí chỉ gồm xoay, dời và một hệ số phóng chung nên không bóp mặt, không kéo người. Không có bước sửa nét mặt.
+- Ánh sáng, bù sáng trái phải, màu da chỉ tác động vùng có màu da. Tách nền ngoại tuyến theo màu, cọ giữ và bỏ, nền màu, chuyển màu, ảnh hoặc trong suốt.
+- Cỡ 2×3, 3×4, 3,5×4,5, 4×6, 5×5, 10×15 cm ở 300 dpi. PDF in 10×15, 13×18, A4. Nhiều ảnh một nhân vật, ZIP, lưu và mở dự án.
+
+### IMG-20 · Hoàn thiện (`catalog.js`, `help.html`, `handoff.js`, `dong-goi.py`)
+
+- Tìm 31 chức năng, có dấu hoặc không dấu. Mỗi chức năng có các bước. 12 ví dụ trước sau tính trực tiếp bằng bộ xử lý thật từ ảnh vẽ mẫu.
+- **Mở dự án** ở trang chủ tự nhận năm loại tệp. **Nhớ dự án trên trình duyệt này** tắt sẵn, lưu trong IndexedDB, xóa được.
+
+## Kiểm thử
+
+```sh
+python -X utf8 dong-goi.py ../work
+node test-pro.cjs chrome ../work
+node test-pro.cjs msedge ../work
+python -X utf8 verify-pro.py ../work/pro-chrome ../work/pro-msedge
+node test-comfy-real.cjs chrome ../work http://127.0.0.1:8188
+```
+
+- `test-pro.cjs` đạt trên Chrome 159.0.8154.113 và Edge 159.0.4402.78, chạy cả trên bản ZIP đã giải nén (phần trang chủ và mở trang, Chrome). Không yêu cầu mạng ra ngoài. 15 trang không tràn ngang từ 320 đến 1390 px, 14 phông ở bốn độ đậm đủ dấu.
+- Sai lệch so với đáp án trên ảnh tổng hợp, trước → sau: nhiễu 14,2 → 5,4, mờ 10,7 → 8,3, lóa không cháy 20,3 → 4,3, vết rách 27,5 → 0,5.
+- Lóa giả lập trên bốn ảnh chụp mẫu của scikit-image, 12 trường hợp: trung bình 4,3 → 2,7, một trường hợp xấu đi nhẹ. Cân trắng tự động đúng với hai ảnh, sai với ảnh nhiều tông ấm, nên mặc định chỉ áp 60%.
+- Năm bộ thử IMG-01 đến IMG-16 và năm bước đối chiếu tệp chạy lại, đều đạt trên hai trình duyệt.
+- Giới hạn: khử mờ chỉ cải thiện vừa phải. Tách nền theo màu cần tô cọ khi nền rối. Khuôn mặt do người dùng khoanh hoặc đặt mốc, trang chưa tự dò.
+- Chưa thử: ảnh cũ thật, điện thoại thật, Safari, Firefox, máy in thật. WebUI và máy chủ `/v1/images/edits` chỉ thử với máy chủ giả.
+
 # IMG-13, IMG-14, IMG-15, IMG-16 · 24/12/2026
 
 Nhánh `feat/hot-img13-photo-creative-studio` kế thừa `feat/hot-img10-school-scan-qr` tại `1b74ecc`. Không merge main, không xuất bản. IMG-01 đến IMG-12 giữ nguyên trang và mã xử lý. Tệp cũ được sửa chỉ gồm `index.html` (thêm nhóm liên kết), `studio.css` (thêm nhóm thẻ `.ateliers`) và báo cáo này.

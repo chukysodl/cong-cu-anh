@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Studio chân dung · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="atelier.css">
+</head>
+<body class="desk work atelier portrait">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="restore.html">Phục chế ảnh</a><a href="portrait.html" aria-current="page">Chân dung</a><a href="avatar.html">Studio sáng tạo</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <div><h1>Studio chân dung</h1><p class="lead">Chỉnh sáng, thay nền và cắt ảnh thẻ cho nhiều ảnh của cùng một người.</p></div>
+  <div class="flex"><label class="pick">Mở dự án<input type="file" id="open" accept=".json"></label><button id="save">Lưu dự án</button><button id="export" class="primary">Tải ảnh ↓</button></div>
+</div>
+<div class="threeCol">
+  <aside class="panel" id="sidebar">
+    <div class="tabline" id="tabs"><button data-tab="align" aria-pressed="true">Căn mặt</button><button data-tab="light">Ánh sáng</button><button data-tab="back">Nền</button><button data-tab="print">In</button></div>
+
+    <section data-pane="align">
+      <label>Kích thước<select id="size"></select></label>
+      <button class="wide spaced" id="marks">Đặt mốc khuôn mặt</button>
+      <p class="small">Kéo bốn mốc: hai mắt, đỉnh đầu, cằm. Ảnh được xoay, dời và phóng đều hai chiều, không bóp mặt.</p>
+      <label class="slide">Đầu cao (%)<input type="range" id="head" min="35" max="85" value="68"><output></output></label>
+      <label class="slide">Cách mép trên<input type="range" id="top" min="2" max="30" value="10"><output></output></label>
+      <div class="section"><h2>Chỉnh tay</h2>
+      <label class="slide">Thu phóng<input type="range" data-place="zoom" min="30" max="300"><output></output></label>
+      <label class="slide">Xoay<input type="range" data-place="turn" min="-20" max="20" step=".2"><output></output></label>
+      <div class="pair"><button id="center">Đặt lại vị trí</button><button id="clearMarks">Bỏ mốc</button></div>
+      <p class="small">Kéo ảnh trong khung để dời. Mỗi nơi nhận hồ sơ có quy định riêng về cỡ đầu, hãy đối chiếu trước khi in.</p></div>
+    </section>
+
+    <section data-pane="light" hidden>
+      <h2>Ánh sáng</h2>
+      <label class="slide">Độ sáng<input type="range" data-light="exposure" min="-60" max="60"><output></output></label>
+      <label class="slide">Vùng tối<input type="range" data-light="shadows" min="-100" max="100"><output></output></label>
+      <label class="slide">Hạ vùng chói<input type="range" data-light="highlights" min="0" max="100"><output></output></label>
+      <label class="slide">Tương phản<input type="range" data-light="contrast" min="-60" max="60"><output></output></label>
+      <label class="slide">Bù sáng trái phải<input type="range" data-light="side" min="-100" max="100"><output></output></label>
+      <label class="slide">Ấm, lạnh<input type="range" data-light="warm" min="-60" max="60"><output></output></label>
+      <div class="section"><h2>Màu da</h2>
+      <label class="slide">Sáng da<input type="range" data-light="skinLight" min="-40" max="40"><output></output></label>
+      <label class="slide">Hồng, vàng<input type="range" data-light="skinWarm" min="-60" max="60"><output></output></label>
+      <label class="slide">Đều màu da<input type="range" data-light="skinEven" min="0" max="100"><output></output></label>
+      <button id="resetLight" class="wide">Đặt lại màu</button>
+      <p class="small">Chỉ đổi sáng và tông màu ở vùng có màu da. Nốt ruồi, nếp nhăn, hình dáng mắt mũi miệng giữ nguyên. Áo hoặc nền gần màu da cũng có thể đổi theo.</p></div>
+    </section>
+
+    <section data-pane="back" hidden>
+      <label>Nền<select id="backType"><option value="keep">Giữ nền gốc</option><option value="color">Một màu</option><option value="gradient">Chuyển màu studio</option><option value="image">Ảnh khác</option><option value="none">Trong suốt (PNG)</option></select></label>
+      <div id="backTools">
+        <div class="swatches" id="colors"></div>
+        <div class="pair"><label>Màu nền<input type="color" id="color" value="#ffffff"></label><label id="color2Box">Màu giữa<input type="color" id="color2" value="#9fc4ee"></label></div>
+        <label class="pick wide" id="backFileBox">Chọn ảnh nền<input type="file" id="backFile" accept="image/*"></label>
+        <div class="section"><h2>Mép tách</h2>
+        <label class="slide">Mức nhận nền<input type="range" data-cut="tolerance" min="10" max="100"><output></output></label>
+        <label class="slide">Mềm mép tóc<input type="range" data-cut="soft" min="5" max="100"><output></output></label>
+        <div class="pair"><button data-brush="keep">Cọ giữ lại</button><button data-brush="drop">Cọ bỏ đi</button></div>
+        <label class="slide">Cỡ cọ<input type="range" id="brush" min="1" max="80" value="18"><output></output></label>
+        <button id="undoStroke" class="wide">Bỏ nét cọ cuối</button>
+        <p class="small">Tách theo màu, hợp với nền trơn hoặc ít chi tiết. Nền rối thì tô thêm bằng cọ, hoặc tách bằng AI ở <a href="tao_anh_the.html">Ảnh thẻ</a> rồi mở PNG trong suốt tại đây.</p></div>
+      </div>
+    </section>
+
+    <section data-pane="print" hidden>
+      <h2>Xếp trang in</h2>
+      <label>Khổ giấy<select id="paper"><option value="102x152">10 × 15 cm</option><option value="127x178">13 × 18 cm</option><option value="210x297">A4</option></select></label>
+      <label>Số bản mỗi ảnh<input type="number" id="copies" min="1" max="60" value="8"></label>
+      <label class="check"><input type="checkbox" id="printAll">In mọi ảnh của nhân vật</label>
+      <canvas id="sheet"></canvas><p class="small" id="sheetNote"></p>
+      <button id="pdf" class="primary wide">Tải PDF để in</button>
+      <p class="small">Khi in chọn tỷ lệ 100%, không chọn vừa trang.</p>
+    </section>
+  </aside>
+
+  <section class="panel">
+    <div class="toolbar"><button data-view="frame" aria-pressed="true">Khung ảnh</button><button data-view="photo">Ảnh gốc và mốc</button><button id="undo" aria-label="Hoàn tác">↶</button><button id="redo" aria-label="Làm lại">↷</button><label class="check"><input type="checkbox" id="before">Xem trước khi chỉnh</label></div>
+    <div class="stage" id="stage"><canvas id="view"></canvas><div class="blank" id="blank"><b>Mở một hoặc nhiều ảnh của cùng một người</b><p>Ảnh chỉ xử lý trên thiết bị này.</p><div class="flex"><label class="pick">Chọn ảnh<input type="file" id="first" accept="image/*" multiple></label><button id="demo">Dùng ảnh mẫu</button></div></div></div>
+    <p class="small" id="note"></p>
+  </section>
+
+  <aside class="panel">
+    <label>Tên nhân vật<input id="person" maxlength="60" placeholder="Ví dụ: Người 1"></label>
+    <div class="row"><h2>Ảnh của người này</h2><label class="pick">+ Thêm<input type="file" id="add" accept="image/*" multiple></label></div>
+    <div class="refList" id="photos"></div>
+    <div class="cluster"><button id="lightAll">Áp ánh sáng cho mọi ảnh</button><button id="zip">Tải ZIP</button></div>
+    <div class="section"><h2>So cùng khung</h2><div class="faceRow" id="compare"></div>
+    <p class="small">Cỡ, nền và mức căn đầu dùng chung cho mọi ảnh. Mốc mặt, ánh sáng và nét cọ riêng từng ảnh. Trang không nhận dạng và không sửa nét mặt.</p></div>
+    <label>Định dạng<select id="format"><option value="jpg">JPG 300 dpi</option><option value="png">PNG 300 dpi</option></select></label>
+  </aside>
+</div>
+</main>
+<div id="status" role="status" aria-live="polite"></div>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="viet-font.js"></script>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="restore-engine.js"></script>
+<script src="portrait-engine.js"></script>
+<script src="portrait.js"></script>
+<script src="handoff.js"></script>
+</body>
+</html>

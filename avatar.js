@@ -19,7 +19,7 @@ function paintNow(){
   if(last.outside)notes.push('Có chữ vượt ra ngoài khung.');
   if(last.shrunk)notes.push('Chữ dài hơn đường hoặc bề rộng nên đã tự thu nhỏ.');
   const o=layer();
-  if(o?.kind==='text'&&/[^\u0000-\u00ff]/.test(o.value)&&fontState(o.font))notes.push('Phông '+o.font+' '+fontState(o.font)+'. Chọn phông khác để chữ đều nét.');
+  if(o?.kind==='text'&&/[^\u0000-\u00ff]/.test(o.value)&&fontState(o.font))notes.push('Phông '+o.font+' '+fontState(o.font)+'. '+(vietFont.replacement(o.font)?'Trang đang vẽ bằng '+vietFont.replacement(o.font)+' để dấu không bị rời.':'Chọn phông khác để chữ đều nét.'));
   $('warning').textContent=notes.join(' ');
   exportInfo();
 }
@@ -73,7 +73,7 @@ Object.entries(forms).forEach(([k,v])=>$('form').add(new Option(v,k)));
 const fontStates=new Map();
 function fontState(name){
   if(fontStates.has(name))return fontStates.get(name);
-  const g=surface(1,1).getContext('2d'),width=(text,back)=>{g.font='80px "'+name+'",'+back;return g.measureText(text).width;};
+  const g=surface(1,1).getContext('2d'),width=(text,back)=>{vietFont.raw(g,'80px "'+name+'",'+back);return g.measureText(text).width;};
   const missing=text=>Array.from(text).some(ch=>Math.abs(width(ch,'monospace')-width(ch,'serif'))>.5);
   const state=missing('Wi')?'chưa có trên máy':missing('ềừấỹặợ')?'thiếu dấu Việt':'';
   fontStates.set(name,state);return state;
@@ -209,7 +209,7 @@ inputFiles('fontFile',([file])=>job('Đọc phông chữ',async()=>{
   const name=file.name.replace(/\.[^.]+$/,'').replace(/["\\]/g,'').slice(0,60);
   try{const face=new FontFace(name,await file.arrayBuffer());await face.load();document.fonts.add(face);}catch{throw Error('Tệp phông không đọc được.');}
   if(!fonts.includes(name))fonts.unshift(name);
-  fontStates.delete(name);fontOptions();
+  fontStates.delete(name);vietFont.forget(name);fontOptions();
   if(layer()?.kind==='text'){change();layer().font=name;}
   sync();say('Đã thêm phông '+name+'. Kiểm tra dấu tiếng Việt, phông không nằm trong tệp dự án.');
 }));

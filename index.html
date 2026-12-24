@@ -6,6 +6,7 @@
 <title>Công cụ ảnh</title>
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="hub.css">
 </head>
 <body>
 <header><div class="bar">
@@ -13,6 +14,9 @@
   <span class="safe">Xử lý trên thiết bị</span>
 </div></header>
 <main class="home">
+  <label class="findBox">Tìm công cụ ảnh<input id="find" type="search" autocomplete="off" placeholder="Bạn muốn làm gì? Ví dụ: tách nền, khử mờ, ảnh thẻ"></label>
+  <div id="found" aria-live="polite" hidden></div>
+  <div id="allTools">
   <a href="studio.html" class="hero">
     <div>
       <small>GÓC SÁNG TẠO</small>
@@ -24,6 +28,21 @@
       <canvas id="paper"></canvas><canvas id="poster"></canvas><canvas id="card"></canvas>
     </div>
   </a>
+  <section id="hub">
+    <h2>Dự án của bạn</h2>
+    <div class="line"><label class="pick">Mở dự án<input type="file" id="openProject" accept=".json"></label><label class="check"><input type="checkbox" id="keep">Nhớ dự án trên trình duyệt này</label><button id="forget" hidden>Xóa bản đã nhớ</button></div>
+    <p id="hubNote" role="status">Mở tệp JSON đã lưu, trang tự chọn đúng công cụ.</p>
+    <div id="recent"></div>
+  </section>
+  <h2>Chân dung và phục chế nâng cao</h2>
+  <div class="newer">
+    <a href="portrait.html"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="9" r="3.4"/><path d="M6 19Q7 14 12 14Q17 14 18 19"/></svg>
+      <b>Studio chân dung</b>Chỉnh sáng, thay nền và căn ảnh thẻ cho nhiều ảnh của cùng một người.</a>
+    <a href="restore.html#nang-cao"><svg viewBox="0 0 24 24"><path d="M14 4L20 10L9 21H3V15ZM12 6L18 12M3 4H8M5.500 1.500V6.500"/></svg>
+      <b>Phục chế nâng cao</b>Nắn ảnh chụp lại, khử nhiễu, khử mờ, giảm lóa và vá vùng hỏng.</a>
+    <a href="help.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9Q9 6 12 6Q15 6 15 9Q15 11 12 13V14.500M12 17.500V18"/></svg>
+      <b>Hướng dẫn và ví dụ</b>Từng bước cho mỗi chức năng, kèm ảnh trước và sau.</a>
+  </div>
   <h2>AI Photo Creative Studio</h2>
   <div class="ateliers">
     <a href="restore.html"><svg viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM12 2V22M15 9L18 13M6 16L9 11"/></svg>
@@ -94,8 +113,13 @@
     <p>Để dùng bộ mẫu, soạn yêu cầu và làm ảnh thẻ hàng loạt ngoại tuyến, giữ các tệp cùng thư mục và mở index.html. Ảnh lớn có thể được thu nhỏ để tiết kiệm bộ nhớ. Chỉ tải ảnh lên công cụ AI khác nếu bạn muốn chia sẻ ảnh với dịch vụ đó.</p>
     <p>Các tính năng AI trong bộ công cụ cũ cần mạng để tải mô hình lần đầu. Nên dùng máy tính khi phục hồi khuôn mặt.</p>
   </details>
+  </div>
 </main>
+<script src="viet-font.js"></script>
 <script src="art.js"></script>
 <script>drawExamples()</script>
+<script src="catalog.js"></script>
+<script src="handoff.js"></script>
+<script src="home.js"></script>
 </body>
 </html>

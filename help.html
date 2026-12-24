@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Hướng dẫn · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="hub.css">
+</head>
+<body class="help">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<h1>Hướng dẫn sử dụng</h1>
+<p class="lead">Mỗi mục có các bước ngắn. Ví dụ trước và sau được tính ngay trên trang này từ ảnh vẽ mẫu.</p>
+<label class="findBox">Tìm hướng dẫn<input id="find" type="search" autocomplete="off" placeholder="Ví dụ: tách nền, khử mờ, in ảnh thẻ"></label>
+<nav id="jump" aria-label="Nhóm hướng dẫn"></nav>
+<div id="guides"></div>
+<section class="panel">
+  <h2>Lưu và mở lại dự án</h2>
+  <ol><li>Trong Phục chế ảnh, Studio chân dung, Studio sáng tạo, Poster hoặc Sơ đồ, bấm <b>Lưu dự án</b> để tải tệp JSON có kèm ảnh.</li>
+  <li>Mở lại bằng nút <b>Mở dự án</b> ở trang chủ. Trang tự nhận ra công cụ cần dùng.</li>
+  <li>Muốn mở nhanh lần sau, bật <b>Nhớ dự án trên trình duyệt này</b>. Xóa dữ liệu trình duyệt sẽ mất bản nhớ, nên hãy giữ tệp JSON.</li></ol>
+</section>
+<section class="panel">
+  <h2>Dùng khi không có mạng</h2>
+  <p>Giải nén toàn bộ gói ZIP vào một thư mục rồi mở <b>index.html</b> bằng Chrome hoặc Edge. Mục có nhãn “Cần mạng lần đầu” phải tải mô hình AI từ mạng, gói ZIP không kèm các mô hình đó.</p>
+</section>
+</main>
+<script src="viet-font.js"></script>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="scan-engine.js"></script>
+<script src="restore-engine.js"></script>
+<script src="restore-advanced.js"></script>
+<script src="portrait-engine.js"></script>
+<script src="catalog.js"></script>
+<script src="help.js"></script>
+</body>
+</html>

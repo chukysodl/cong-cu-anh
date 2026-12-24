@@ -1,0 +1,37 @@
+.findBox{display:block;font-weight:700;margin:0 0 14px}
+.findBox input{display:block;width:100%;font:inherit;font-weight:400;font-size:18px;padding:14px 18px;margin-top:7px;border:1px solid #b9c3dc;border-radius:14px;background:#fff;color:var(--ink)}
+.findBox input:focus{outline:3px solid #a9b6fb;border-color:var(--blue)}
+#found{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin:0 0 22px}
+#found>div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+#found>div>a:first-child{display:block;font-weight:400;color:var(--muted);font-size:15px}
+#found b{display:block;color:var(--ink);font-size:17px;margin-bottom:3px}
+#found .how{display:inline-block;margin-top:9px;font-size:14px;color:var(--blue);text-decoration:underline;text-underline-offset:3px;padding:5px 0}
+#hub{margin:26px 0 0;padding:20px 22px;background:#fff;border:1px solid var(--line);border-radius:20px}
+#hub h2{margin:0 0 4px}
+#hub .line{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:10px 0 0}
+#hub .check{display:flex;gap:9px;align-items:center;font-size:15px}
+#hub .check input{width:20px;height:20px}
+#hub .line .pick{margin:0}
+#hubNote{margin:8px 0 0;color:var(--muted);font-size:14px}
+#recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:9px;margin-top:12px}
+#recent>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#recent button:first-child{text-align:left;min-width:0}
+#recent b,#recent span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recent b{font-size:15px;margin:0}#recent span{font-size:12px;color:var(--muted);font-weight:400}
+.help main{max-width:1120px;margin:auto;padding:30px 20px 60px}
+.help h2{font-size:23px;margin:34px 0 12px}
+.help #jump{display:flex;flex-wrap:wrap;gap:8px}
+.help #jump a{padding:10px 14px;border:1px solid var(--line);border-radius:11px;background:#fff;font-weight:600;font-size:14px}
+.help article{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;margin:0 0 14px;scroll-margin-top:16px}
+.help article:not(:has(.sample)){grid-template-columns:1fr}
+.help h3{font-size:19px;margin:0 0 4px}
+.help h3 small{font-size:12px;font-weight:600;background:#fff0da;color:#8a4b00;border-radius:7px;padding:3px 7px;white-space:nowrap}
+.help article p{margin:0 0 6px}
+.help ol{margin:8px 0;padding-left:22px;line-height:1.6}
+.help article a.primary{display:inline-block;margin-top:8px;padding:11px 18px;border-radius:11px;text-decoration:none}
+.help .sample{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start;color:var(--muted);font-size:14px;min-height:190px}
+.help .sample[data-ready]{min-height:0}
+.help figure{margin:0;text-align:center;font-size:13px;color:var(--muted)}
+.help figure canvas{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:4px}
+.help section.panel{margin-top:16px}.help section.panel h2{margin-top:0}
+@media(max-width:760px){.help article{grid-template-columns:minmax(0,1fr);gap:12px}.help main{padding:18px 14px 40px}#hub{padding:16px}.findBox input{font-size:16px}}

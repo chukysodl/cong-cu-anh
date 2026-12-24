@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
 <title>Studio phục chế ảnh · Công cụ ảnh</title>
 <link rel="stylesheet" href="studio.css">
 <link rel="stylesheet" href="creative.css">
@@ -27,7 +27,7 @@
 </div>
 <div class="threeCol">
   <aside class="panel" id="sidebar">
-    <div class="tabline" id="tabs"><button data-tab="tune">Chỉnh</button><button data-tab="area">Vùng</button><button data-tab="people">Nhân vật</button><button data-tab="ai">AI</button></div>
+    <div class="tabline" id="tabs"><button data-tab="tune">Chỉnh</button><button data-tab="area">Vùng</button><button data-tab="plus">Nâng cao</button><button data-tab="people">Nhân vật</button><button data-tab="ai">AI</button></div>
 
     <section data-pane="tune">
       <label>Áp dụng cho<select id="target"></select></label>
@@ -56,6 +56,59 @@
         <label id="amountBox">Mức giữ ảnh gốc<input type="range" id="amount" min="0" max="100"></label>
         <label class="check" id="matchBox"><input type="checkbox" id="match">Khớp màu với bản đang chỉnh</label>
       </div>
+    </section>
+
+    <section data-pane="plus" hidden>
+      <p class="small">Mỗi nút tạo một phiên bản mới từ bản đang xem. Hoàn tác để quay lại.</p>
+      <label class="check"><input type="checkbox" id="guardFaces" checked>Giữ nguyên khuôn mặt đã khoanh (theo bản đang xem)</label>
+      <p class="small" id="guardNote"></p>
+
+      <details id="paperCard" open><summary>Ảnh chụp lại từ ảnh giấy</summary>
+        <div class="cluster spaced"><button id="openPaper">Nắn và cắt mép giấy</button><button id="rawBack" hidden>Tải ảnh chụp ban đầu</button></div>
+        <label>Ánh sáng bị lệch<select id="relightWay"><option value="side">Trái – phải</option><option value="vertical">Trên – dưới</option><option value="corner">Tối bốn góc</option><option value="all">Nhiều hướng</option></select></label>
+        <label class="slide">Mức làm đều<input type="range" id="relightAmount" min="10" max="100" value="60"><output></output></label>
+        <button class="wide" id="relight">Làm đều ánh sáng</button>
+      </details>
+
+      <details open><summary>Mặt nạ vùng hỏng hoặc lóa</summary>
+        <div class="triple spaced"><button data-draw="brush">Cọ vẽ</button><button data-draw="ellipse">Bầu dục</button><button data-draw="lasso">Vẽ tự do</button></div>
+        <label class="slide">Cỡ cọ<input type="range" id="brush" min="1" max="100" value="22"><output></output></label>
+        <div class="row small"><span id="markCount"></span><button id="clearMarks">Xóa hết</button></div>
+        <label class="pick wide spaced">Nạp mặt nạ PNG (trắng là vùng sửa)<input type="file" id="maskFile" accept="image/png,image/webp,image/jpeg"></label>
+        <button class="primary wide spaced" id="fill">Vá theo mặt nạ</button>
+        <p class="small">Lấp bằng kết cấu có sẵn quanh vùng. Hợp với tường, trời, vải, nếp rách. Không dựng lại được mắt, miệng hoặc chữ đã mất.</p>
+        <label class="slide">Mức giảm lóa<input type="range" id="glareAmount" min="10" max="100" value="100"><output></output></label>
+        <div class="pair"><button id="findGlare">Gợi ý vùng lóa</button><button id="deglare">Giảm phản sáng</button></div>
+        <p class="small">Chỉ lấy lại được chi tiết còn nằm dưới lớp sáng mờ. Chỗ cháy trắng hẳn không còn dữ liệu. Vùng trời hoặc tường sáng có thể bị xám, khi đó hạ mức giảm lóa.</p>
+      </details>
+
+      <details open><summary>Khử nhiễu</summary>
+        <label class="slide">Mức khử<input type="range" id="denoiseAmount" min="5" max="100" value="50"><output></output></label>
+        <label class="slide">Giữ hạt ảnh<input type="range" id="grain" min="0" max="60" value="12"><output></output></label>
+        <button class="wide" id="denoise">Khử nhiễu</button>
+      </details>
+
+      <details open><summary>Khử mờ</summary>
+        <label>Kiểu mờ<select id="blurType"><option value="focus">Lệch nét, quét mờ</option><option value="motion">Rung tay theo một hướng</option></select></label>
+        <div id="focusBox"><label class="slide">Độ mờ (0,1 px)<input type="range" id="blurRadius" min="5" max="60" value="16"><output></output></label></div>
+        <div id="motionBox" hidden><label class="slide">Độ dài rung<input type="range" id="blurLength" min="3" max="40" value="9"><output></output></label>
+        <label class="slide">Góc rung<input type="range" id="blurAngle" min="0" max="180" value="0"><output></output></label></div>
+        <label class="slide">Cường độ<input type="range" id="deblurAmount" min="10" max="100" value="60"><output></output></label>
+        <button class="wide" id="deblur">Khử mờ</button>
+        <p class="small">Chỉnh độ mờ gần với ảnh thật. Đặt quá cao sẽ có viền kép. Ảnh nhòe nặng không thể thành ảnh nét.</p>
+      </details>
+
+      <details open><summary>Cân bằng màu</summary>
+        <label class="slide">Mức áp dụng<input type="range" id="balanceAmount" min="10" max="100" value="60"><output></output></label>
+        <div class="pair"><button id="autoWhite">Tự động</button><button id="pickWhite">Chấm điểm xám</button></div>
+        <p class="small">Tự động chỉ là ước lượng, ảnh có nhiều tông ấm dễ bị kéo sang lạnh. Có chỗ trắng hoặc xám thật thì chấm điểm sẽ đúng hơn.</p>
+      </details>
+
+      <details id="areaCompare" open><summary>So từng vùng trước và sau</summary>
+        <label class="check"><input type="checkbox" id="gridCompare">Chia cả ảnh thành 9 ô</label>
+        <div id="areaCards"></div>
+        <p class="small">Trái sang phải: trước, sau, phần đã đổi. Bấm để phóng to.</p>
+      </details>
     </section>
 
     <section data-pane="people" hidden>
@@ -94,13 +147,17 @@
         <p class="small" id="setup"></p>
         <label>Địa chỉ trên máy này<input id="address" inputmode="url" spellcheck="false" autocomplete="off"></label>
         <div class="cluster spaced"><button id="probe">Kiểm tra kết nối</button><span id="probeState" class="badge">Chưa kiểm tra</span></div>
-        <label id="modelBox" hidden>Mô hình<select id="model"></select></label>
+        <p class="small" id="serverNote"></p>
+        <label id="modelBox" hidden>Mô hình đang có trên máy<select id="model"></select></label>
         <label id="tokenBox" hidden>Mã truy cập máy chủ cục bộ<input type="password" id="token" autocomplete="off"></label>
         <label id="flowBox" class="pick wide spaced" hidden><span id="flowName">Nạp workflow API (.json)</span><input type="file" id="workflow" accept=".json"></label>
+        <button id="dropFlow" class="wide" hidden>Dùng lại quy trình có sẵn</button>
+        <p class="small" id="flowNote" hidden></p>
         <div class="pair"><label>Mức thay đổi (%)<input type="number" id="strength" min="5" max="100" value="35"></label>
         <label>Seed<input type="number" id="seed" min="-1" max="2147483647" value="-1"></label></div>
         <label>Cạnh dài ảnh tạo<select id="aiSize"><option>768</option><option selected>1024</option><option>1536</option></select></label>
         <button class="primary wide spaced" id="generate" disabled>Tạo trên máy này</button>
+        <p class="small">Ảnh gửi đi được lưu tạm trong thư mục input/cong-cu-anh của ComfyUI. Trang không tải mô hình. Bấm Dừng chỉ hủy việc vừa gửi.</p>
       </div>
       <label class="pick wide spaced">Nhập ảnh kết quả<input type="file" id="result" accept="image/png,image/jpeg,image/webp"></label>
       <p class="small">Trang này không sinh ảnh. Kết quả chỉ xuất hiện khi bạn nhập tệp hoặc máy chủ cục bộ trả về ảnh thật. Ảnh gửi kèm được ghi lại không có vị trí chụp.</p>
@@ -139,12 +196,21 @@
 </div>
 </main>
 <aside id="status" role="status"></aside>
+<dialog id="paperBox"><b>Nắn và cắt ảnh giấy</b><p class="small" id="paperNote"></p><canvas id="paperView"></canvas>
+<label>Tỷ lệ ảnh<select id="paperRatio"><option value="0">Theo bốn góc</option><option value="1.5">3:2 (10×15, 20×30)</option><option value="1.3333">4:3 (9×12, 18×24)</option><option value="1.4">7:5 (13×18)</option><option value="1.25">5:4 (20×25)</option><option value="1">1:1</option></select></label>
+<div class="cluster spaced"><button id="paperDone" class="primary">Nắn ảnh</button><button id="paperFull">Lấy cả ảnh</button><button id="paperCancel">Đóng</button></div></dialog>
 <dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="viet-font.js"></script>
 <script src="art.js"></script>
 <script src="files.js"></script>
 <script src="creative.js"></script>
 <script src="photo-adapter.js"></script>
+<script src="scan-engine.js"></script>
 <script src="restore-engine.js"></script>
+<script src="restore-advanced.js"></script>
+<script src="comfy-flow.js"></script>
 <script src="ai-adapters.js"></script>
 <script src="restore.js"></script>
+<script src="restore-plus.js"></script>
+<script src="handoff.js"></script>
 </body></html>
