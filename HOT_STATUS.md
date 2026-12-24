@@ -1,3 +1,56 @@
+# IMG-13, IMG-14, IMG-15, IMG-16 · 24/12/2026
+
+Nhánh `feat/hot-img13-photo-creative-studio` kế thừa `feat/hot-img10-school-scan-qr` tại `1b74ecc`. Không merge main, không xuất bản. IMG-01 đến IMG-12 giữ nguyên trang và mã xử lý. Tệp cũ được sửa chỉ gồm `index.html` (thêm nhóm liên kết), `studio.css` (thêm nhóm thẻ `.ateliers`) và báo cáo này.
+
+## Dùng thử
+
+Tải ZIP nhánh, giải nén toàn bộ, mở `index.html` trong Chrome hoặc Edge, chọn nhóm **AI Photo Creative Studio**. Không cần cài đặt. Ảnh chỉ nằm trong trang đang mở. Bấm **Lưu dự án** trước khi đóng. Tệp dự án JSON chứa cả ảnh, chỉ chia sẻ khi muốn gửi ảnh.
+
+### IMG-13 · Studio phục chế ảnh (`restore.html`)
+
+- Ảnh gốc giữ nguyên byte, tải lại được ở **Tải lại nguyên bản**. Mỗi phiên bản chỉ lưu ảnh nền và tham số, bản xuất luôn có tên mới. Có hoàn tác, làm lại, đổi tên, so với phiên bản bất kỳ.
+- Vạch kéo trước/sau, phóng to bằng lăn chuột, chụm hai ngón hoặc nút, nút riêng cho từng khuôn mặt đã khoanh.
+- Xóa bụi xước, giảm hạt, sửa phai màu, làm nét, ấm lạnh, độ đậm màu, sáng, tương phản, đen trắng, nâu cổ. Ba mức Nhẹ, Vừa, Mạnh.
+- Bốn loại vùng: chỉnh riêng, vá vết hỏng nhỏ, giữ theo ảnh gốc, đánh dấu cho AI. Khoanh chữ nhật, bầu dục hoặc vẽ tự do, có độ mềm viền.
+- Đây là phép lọc ảnh, không sinh chi tiết. Xước nhạt trên nền sáng có thể còn. Chỗ vết cắt ngang đường viền vật thể sẽ hơi mềm sau khi vá. Bản làm việc giới hạn cạnh dài 4096 px. Vết hỏng lớn vẫn dùng `phuc_hoi_anh_cu.html`.
+
+### IMG-14 · Nhân vật (`restore.html#nhan-vat`)
+
+- Mỗi người có khung mặt, nhiều ảnh tham chiếu, ghi chú và lựa chọn bảo toàn khuôn mặt, vóc dáng, mái tóc, tư thế, biểu cảm. Các lựa chọn đi vào yêu cầu AI theo từng người. Tên gợi nhớ không đưa vào yêu cầu.
+- **Giữ mặt theo ảnh gốc** ghép lại điểm ảnh gốc trong khung mặt. Với ảnh AI có thể khớp màu. Chỉ khớp khi kết quả giữ nguyên bố cục, trang cảnh báo khi khác tỷ lệ.
+- Hàng so sánh gồm ảnh gốc, bản đang chỉnh, bản đồ khác biệt và ảnh tham chiếu. Chỉ số đo điểm ảnh, không nhận dạng người, không bảo đảm giữ nhận dạng. Khung mặt do người dùng khoanh, chưa tự dò.
+
+### IMG-15 · Studio sáng tạo (`avatar.html`)
+
+- 12 mẫu, 7 khung: ảnh đại diện tròn, vuông, 4:5, 9:16, bìa Facebook, bìa YouTube, 16:9. Khung an toàn chỉ để tham khảo, cần xem lại trên nền tảng vì kích thước có thể thay đổi.
+- Chữ thẳng, cong vòm, vòng tròn trên và dưới, lượn sóng, theo nét vẽ tay. Chuyển ba màu, bóng, hai lớp viền, hào quang, khối nổi, chín kiểu có sẵn. Kéo chữ, đổi cỡ, xoay ngay trên ảnh.
+- Trang tự kiểm phông thiếu dấu tiếng Việt và báo. Có thể nạp phông TTF, OTF, WOFF. Phông nạp không lưu trong dự án.
+- PNG trong suốt ngoài vòng tròn, bỏ nền hoặc chỉ giữ chữ. JPG nền trắng. Cỡ chuẩn, 2K, 4K, 8K tính theo cạnh dài. Trang thử cấp phát bộ nhớ trước, báo lỗi nếu máy không đủ. Chữ và hình vẽ dựng lại sắc nét, ảnh chụp không tăng chi tiết thật.
+
+### IMG-16 · Kết nối AI (`restore.html#ket-noi`, `ai-adapters.js`)
+
+- Danh sách `aiAdapters`, mỗi dịch vụ một đối tượng độc lập. `kind:'export'` có `format()` và `steps`. `kind:'local'` có `probe()` và `generate(req,ctx,signal)` trả Blob ảnh thật. Thêm dịch vụ bằng cách thêm một đối tượng.
+- ChatGPT, Gemini, công cụ khác: chỉ đóng gói ZIP gồm yêu cầu Việt và Anh, ảnh đánh số, mặt nạ, JSON mô tả. Người dùng tự gửi, sau đó nhập kết quả thành phiên bản mới để chỉnh tiếp. Ảnh trong gói được mã hóa lại nên không còn EXIF hoặc vị trí chụp.
+- Cục bộ: Stable Diffusion WebUI, ComfyUI (workflow API có ô `%prompt%`, `%image%`…), máy chủ kiểu `/v1/images/edits`. Mã chặn địa chỉ khác localhost và 127.0.0.1, CSP của trang cũng chỉ cho hai địa chỉ đó. Cần bật CORS trên máy chủ. Trình duyệt có thể hỏi quyền truy cập mạng cục bộ.
+- Kết quả đi qua `photoAdapter()` của IMG-07 để kiểm tra Blob giải mã được. Lỗi thì báo, không thay bằng ảnh giả. Không có khóa trong mã. Mã truy cập máy chủ cục bộ chỉ nằm trong ô nhập, không ghi vào dự án hoặc localStorage. Thư viện yêu cầu chỉ lưu chữ.
+
+## Kiểm thử
+
+```sh
+python -X utf8 verify-atelier.py fixtures ../work
+node test-atelier.cjs chrome ../work
+node test-atelier.cjs msedge ../work
+python -X utf8 verify-atelier.py ../work/atelier-chrome ../work/atelier-msedge
+```
+
+- Đạt trên Chrome 159.0.8154.113 và Edge 159.0.4402.78. Không lỗi JavaScript, không yêu cầu mạng ra ngoài máy. Chiều rộng 1390, 1024, 768, 390, 320 px không tràn ngang.
+- Đo tệp xuất: tham số 0 trùng ảnh gốc (sai tối đa 1/255), ảnh gốc tải lại và lấy từ dự án trùng từng byte, vùng giữ mặt trùng ảnh gốc, chỉnh vùng không lan ra ngoài. Sai lệch vết xước thử giảm 71,9 → 9,5 và đốm 89,8 → 5,9 trên ảnh tổng hợp.
+- PNG 4K 3840 × 3840, 8K 7680 × 7680 và 7680 × 4320 mở được, trong suốt đúng hình tròn. ZIP đúng CRC, thứ tự ảnh và mặt nạ.
+- Đã chạy lại bốn bộ thử IMG-01 đến IMG-12 trên cả hai trình duyệt và các bước đối chiếu tệp xuất, đều đạt.
+- Lỗi đã sửa trong lúc thử: xem trước lệch bản xuất do sai số cộng dồn 32 bit, vá lấn phần lành, phông Georgia và Segoe Print ghép sai dấu tiếng Việt, mẫu chữ chồng nhau.
+- Chưa thử: ảnh cũ thật, điện thoại thật, Safari, máy ít RAM khi xuất 8K. Các adapter cục bộ mới chạy với máy chủ giả mô phỏng giao thức, chưa chạy với WebUI, ComfyUI hoặc mô hình thật. Chưa gửi gói tới ChatGPT, Gemini.
+- Ghi nhận ở phần cũ, chưa sửa vì cần giữ nguyên: mẫu dùng phông Georgia (thiệp trong `studio.html`, một số poster) có thể hiện dấu “ầ” rời trên máy có bản Georgia thiếu chữ Việt.
+
 # IMG-10, IMG-11, IMG-12 · 23/12/2026
 
 Nhánh `feat/hot-img10-school-scan-qr` kế thừa `feat/hot-img07-photo-plan-merge` tại `bcb03a170a67e81e96caf6a99e596d7317f36960`. Đã đọc trạng thái cũ và đối chiếu cây mã nguồn `bdb130b04ad663c79ac11e74ba0da40d5b650473`. Thư mục cục bộ có lịch sử riêng do khởi tạo từ ZIP. Khi tiếp tục hãy lấy mốc từ nhánh GitHub. Không merge main, không xuất bản.

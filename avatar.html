@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; style-src 'self' 'unsafe-inline'">
+<title>Studio sáng tạo · Công cụ ảnh</title>
+<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="creative.css">
+<link rel="stylesheet" href="workspace.css">
+<link rel="stylesheet" href="atelier.css">
+</head>
+<body class="desk work atelier avatar">
+<header><div class="bar">
+<a class="brand" href="index.html"><i></i>Công cụ ảnh</a>
+<nav><a href="restore.html">Phục chế ảnh</a><a href="avatar.html" aria-current="page">Studio sáng tạo</a><a href="photo.html">Soạn yêu cầu</a></nav>
+<span class="safe">Xử lý trên thiết bị</span>
+</div></header>
+<main>
+<div class="row heading">
+  <div><h1>Studio sáng tạo</h1><p class="lead">Ảnh đại diện tròn, chữ nghệ thuật, thơ trên ảnh và ảnh bìa.</p></div>
+  <div class="flex"><label class="pick">Mở dự án<input type="file" id="open" accept=".json"></label><button id="save">Lưu dự án</button></div>
+</div>
+<div id="samples" aria-label="Mẫu thiết kế"></div>
+<div class="threeCol">
+  <aside class="panel">
+    <h2>Khung và ảnh</h2>
+    <label>Kích thước<select id="size"></select></label>
+    <div class="cluster spaced"><label class="pick">Chọn ảnh<input type="file" id="photo" accept="image/*"></label><button id="clearPhoto">Bỏ ảnh</button></div>
+    <div id="photoTools">
+      <div class="pair"><label>Cách đặt<select data-doc="photoFit"><option value="cover">Phủ kín khung</option><option value="contain">Thấy cả ảnh</option></select></label>
+      <label>Màu ảnh<select data-doc="photoLook"><option value="">Nguyên bản</option><option value="bw">Đen trắng</option><option value="warm">Ấm</option><option value="cool">Mát</option><option value="pop">Rực rỡ</option></select></label></div>
+      <label class="slide">Thu phóng<input type="range" min="50" max="400" data-doc="photoZoom"><output></output></label>
+      <label class="slide">Ngang<input type="range" min="0" max="100" data-doc="photoX"><output></output></label>
+      <label class="slide">Dọc<input type="range" min="0" max="100" data-doc="photoY"><output></output></label>
+      <label class="slide">Lớp phủ<input type="range" min="0" max="100" data-doc="shade"><output></output></label>
+      <div class="flex"><label class="check"><input type="checkbox" data-doc="shadeEven">Phủ đều</label><input type="color" data-doc="shadeColor" aria-label="Màu lớp phủ" style="width:52px"></div>
+    </div>
+    <p class="small">Ảnh có nền trong suốt sẽ lộ màu nền bên dưới. Cần tách nền, dùng <a href="tao_anh_the.html">Ảnh thẻ</a> rồi nhập PNG.</p>
+    <div class="section"><h2>Nền</h2>
+      <label>Kiểu nền<select data-doc="bg"><option value="none">Trong suốt</option><option value="solid">Một màu</option><option value="gradient">Chuyển sắc thẳng</option><option value="radial">Chuyển sắc tròn</option></select></label>
+      <div class="pair spaced"><label>Màu 1<input type="color" data-doc="bgA"></label><label>Màu 2<input type="color" data-doc="bgB"></label></div>
+      <label class="slide">Góc màu<input type="range" min="0" max="360" data-doc="bgTilt"><output></output></label></div>
+    <div class="section"><h2>Viền khung</h2>
+      <label>Kiểu viền<select data-doc="ring" id="ring"></select></label>
+      <div class="pair spaced"><label>Màu viền 1<input type="color" data-doc="ringA"></label><label>Màu viền 2<input type="color" data-doc="ringB"></label></div>
+      <label class="slide">Độ dày<input type="range" min="0" max="180" data-doc="ringWidth"><output></output></label>
+      <label class="slide" id="cornerBox">Bo góc<input type="range" min="0" max="300" data-doc="corner"><output></output></label></div>
+  </aside>
+  <section class="pin panel">
+    <div class="toolbar"><b id="name"></b><button id="undo" aria-label="Hoàn tác" title="Hoàn tác (Ctrl+Z)">↶</button><button id="redo" aria-label="Làm lại" title="Làm lại (Ctrl+Y)">↷</button>
+      <button id="addText">+ Chữ</button><button id="addPoem">+ Thơ, trích dẫn</button><button id="addShape">+ Trang trí</button>
+      <label id="guideBox"><input type="checkbox" id="guides" checked style="width:17px;margin:0">Vùng an toàn</label></div>
+    <div class="stage" id="stage"><canvas id="board" tabindex="0" aria-label="Kéo chữ để di chuyển, chấm xanh đổi cỡ, chấm cam xoay. Kéo nền để dời ảnh"></canvas></div>
+    <p class="warn" id="warning" role="alert"></p>
+    <div class="section"><div class="row"><h2>Tải ảnh</h2><span id="dims" class="small"></span></div>
+      <div class="triple"><label>Độ phân giải<select id="scale"><option value="0">Chuẩn</option><option value="2048">2K</option><option value="3840">4K</option><option value="7680">8K</option></select></label>
+      <label>Nền khi xuất<select id="background"><option value="keep">Giữ nền</option><option value="clear">Trong suốt, giữ ảnh</option><option value="art">Trong suốt, chỉ chữ</option></select></label>
+      <label>Hình dạng<select id="crop"><option value="shape">Theo khung</option><option value="square">Vuông đầy, để tải lên</option></select></label></div>
+      <div class="cluster spaced"><button class="primary" id="png">Tải PNG</button><button id="jpg">Tải JPG</button></div>
+      <p class="small" id="exportNote"></p></div>
+  </section>
+  <aside class="panel">
+    <h2>Lớp chữ và trang trí</h2>
+    <div id="layers"></div>
+    <div id="textTools">
+      <label>Nội dung<textarea id="words" rows="3" maxlength="3000" data-prop="value"></textarea></label>
+      <h2 class="spaced">Kiểu chữ nghệ thuật</h2><div id="looks"></div>
+      <div class="pair"><label>Phông chữ<select data-prop="font" id="font"></select></label><label>Cỡ chữ<input type="number" min="8" max="700" data-prop="size"></label></div>
+      <label class="pick wide spaced">Thêm phông từ máy<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2"></label>
+      <div class="flex"><label class="check"><input type="checkbox" data-prop="bold">Đậm</label><label class="check"><input type="checkbox" data-prop="italic">Nghiêng</label>
+      <select data-prop="align" aria-label="Căn chữ" style="width:auto;margin:0"><option value="left">Trái</option><option value="center">Giữa</option><option value="right">Phải</option></select></div>
+      <label class="slide">Giãn chữ<input type="range" min="-8" max="60" data-prop="spacing"><output></output></label>
+      <label class="slide">Giãn dòng<input type="range" min="80" max="260" data-prop="leading"><output></output></label>
+      <label class="slide" data-for="line">Bề rộng<input type="range" min="100" max="1000" data-prop="w"><output></output></label>
+      <div class="section"><h2>Đường chữ</h2>
+        <select data-prop="path" aria-label="Đường chữ"><option value="line">Thẳng</option><option value="arc">Cong vòm</option><option value="circle">Vòng tròn</option><option value="wave">Lượn sóng</option><option value="free">Theo nét vẽ</option></select>
+        <label class="slide" data-for="arc wave">Độ cong<input type="range" min="-100" max="100" data-prop="bend"><output></output></label>
+        <label class="slide" data-for="circle">Bán kính<input type="range" min="60" max="700" data-prop="radius"><output></output></label>
+        <label data-for="circle">Vị trí<select data-prop="side"><option value="top">Nửa trên</option><option value="bottom">Nửa dưới</option></select></label>
+        <button class="wide spaced" id="drawPath">✎ Vẽ đường cho chữ</button></div>
+      <div class="section"><h2>Màu chữ</h2>
+        <select data-prop="fill" aria-label="Kiểu tô chữ"><option value="solid">Một màu</option><option value="gradient">Chuyển ba màu</option><option value="none">Rỗng, chỉ viền</option></select>
+        <div class="triple spaced"><label>Màu 1<input type="color" data-prop="c1"></label><label>Màu 2<input type="color" data-prop="c2"></label><label>Màu 3<input type="color" data-prop="c3"></label></div>
+        <label class="slide">Góc màu<input type="range" min="0" max="360" data-prop="tilt"><output></output></label></div>
+      <details><summary>Bóng, viền, hào quang, khối nổi</summary>
+        <label class="slide">Độ mờ bóng<input type="range" min="0" max="60" data-prop="shadow"><output></output></label>
+        <label class="slide">Bóng ngang<input type="range" min="-60" max="60" data-prop="shadowX"><output></output></label>
+        <label class="slide">Bóng dọc<input type="range" min="-60" max="60" data-prop="shadowY"><output></output></label>
+        <label class="slide">Độ đậm bóng<input type="range" min="0" max="100" data-prop="shadowAlpha"><output></output></label>
+        <label class="slide">Viền trong<input type="range" min="0" max="40" data-prop="outline"><output></output></label>
+        <label class="slide">Viền ngoài<input type="range" min="0" max="50" data-prop="outer"><output></output></label>
+        <label class="slide">Hào quang<input type="range" min="0" max="60" data-prop="glow"><output></output></label>
+        <label class="slide">Khối nổi<input type="range" min="0" max="60" data-prop="depth"><output></output></label>
+        <div class="swatches"><label>Bóng<input type="color" data-prop="shadowColor"></label><label>Viền<input type="color" data-prop="edge"></label><label>Ngoài<input type="color" data-prop="outerColor"></label><label>Quang<input type="color" data-prop="glowColor"></label><label>Khối<input type="color" data-prop="depthColor"></label></div>
+      </details>
+    </div>
+    <div id="shapeTools"><label>Hình trang trí<select data-prop="form" id="form"></select></label><label>Màu<input type="color" data-prop="color"></label>
+      <div class="pair"><label>Rộng<input type="number" min="10" max="2000" data-prop="w"></label><label>Cao<input type="number" min="10" max="2000" data-prop="h"></label></div></div>
+    <div id="common" class="section">
+      <label class="slide">Xoay<input type="range" min="-180" max="180" data-prop="angle"><output></output></label>
+      <label class="slide">Độ hiện rõ<input type="range" min="0" max="100" data-prop="alpha"><output></output></label>
+      <div class="triple spaced"><button id="center">Căn giữa</button><button id="up">Lên</button><button id="down">Xuống</button><button id="dup">Nhân bản</button><button id="hide">Ẩn</button><button class="danger" id="del">Xóa</button></div>
+    </div>
+  </aside>
+</div>
+</main>
+<aside id="status" role="status"></aside>
+<dialog id="wait"><b id="message"></b><progress id="meter"></progress><button id="stop">Dừng</button></dialog>
+<script src="art.js"></script>
+<script src="files.js"></script>
+<script src="creative.js"></script>
+<script src="paint.js"></script>
+<script src="art-text.js"></script>
+<script src="avatar-templates.js"></script>
+<script src="avatar.js"></script>
+</body></html>
